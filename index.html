@@ -1,6 +1,6 @@
 <!-- ============================================================
      MAPHAR Mobility — Application de gestion véhicule
-     Version  : V12.1 — Build du 11/04/2026
+     Version  : V12.4 — Build du 13/12/2026 (noms de fichiers PDF/Excel)
      Auteur   : EROCIME GROUP / MAPHAR Secrétariat
      Audit    : Score 24/24 — Certifié conforme
      Offline  : PWA + Service Worker (sw.js requis)
@@ -1370,7 +1370,7 @@ h2{letter-spacing:-0.2px;}
   </div>
   <div class="cert-badge">
     <strong>✅ Vérifications techniques internes</strong>
-    Dernière révision — Juillet 2026<br>
+    V12.4 — Décembre 2026<br>
     <span style="font-size:9px;opacity:0.85;line-height:1.6;display:block;margin-top:3px;">
       Structure HTML5 · Format A4 (ISO 216)<br>
       Sécurité · PWA · FCFA normalisé
@@ -1414,6 +1414,9 @@ h2{letter-spacing:-0.2px;}
   </button>
   <button class="nav-btn" onclick="showPage('doc-frais-recu')">
     <span class="icon">🧾</span> Reçu frais de dossier
+  </button>
+  <button class="nav-btn" onclick="showPage('doc-apport-recu')">
+    <span class="icon">💵</span> Reçu d'apport
   </button>
   <button class="nav-btn" onclick="showPage('doc-bordereau')">
     <span class="icon">📋</span> Bordereau individuel
@@ -1601,7 +1604,7 @@ h2{letter-spacing:-0.2px;}
   <div class="stats-row">
     <div class="stat-card stat-blue stat-card-link" onclick="showPage('gestion')" title="Voir tous les contrats"><div class="val" id="d-nb">0</div><div class="lbl">Contrats actifs</div><div style="font-size:10px;color:var(--ink-muted);margin-top:4px;">👆 Voir les contrats</div></div>
     <div class="stat-card stat-card-link" style="border-left-color:var(--ink-muted);cursor:pointer;" onclick="showPage('archives')" title="Voir les archives"><div class="val" id="d-nb-archives">0</div><div class="lbl">🗄️ Archivés (soldés)</div><div style="font-size:10px;color:var(--ink-muted);margin-top:4px;">👆 Voir les archives</div></div>
-    <div class="stat-card stat-orange stat-card-link" onclick="filtrerDashboard('tous')" title="Voir le détail financier"><div class="val" id="d-total">0</div><div class="lbl">Montant total (F)</div><div style="font-size:10px;color:var(--ink-muted);margin-top:4px;">👆 Voir détail</div></div>
+    <div class="stat-card stat-orange stat-card-link" onclick="filtrerDashboard('tous')" title="Voir le détail financier"><div class="val" id="d-total">0</div><div class="lbl">Montant financé (F)</div><div style="font-size:10px;color:var(--ink-muted);margin-top:4px;">👆 Voir détail</div></div>
     <div class="stat-card stat-green stat-card-link" onclick="filtrerDashboard('payes')" title="Voir les contrats à jour"><div class="val" id="d-encaisse">0</div><div class="lbl">Encaissé (F)</div><div style="font-size:10px;color:var(--ink-muted);margin-top:4px;">👆 Contrats à jour</div></div>
     <div class="stat-card stat-red stat-card-link" onclick="filtrerDashboard('retards')" title="Voir les retards"><div class="val" id="d-reste">0</div><div class="lbl">Reste à solder (F)</div><div style="font-size:10px;color:var(--ink-muted);margin-top:4px;">👆 Voir les retards</div></div>
   </div>
@@ -1688,7 +1691,10 @@ h2{letter-spacing:-0.2px;}
       <div class="form-group"><label>Téléphone</label><input id="f-tel" placeholder="07 00 00 00 00"></div>
       <div class="form-group"><label>Email</label><input id="f-email" type="email" placeholder="contact@pharmacie.ci"></div>
       <div class="form-group"><label>Véhicule</label><input id="f-vehicule" placeholder="Toyota Corolla 2024"></div>
-      <div class="form-group"><label>Montant total véhicule (FCFA) *</label><input id="f-montant" type="number" placeholder="6000000" oninput="majMontantsCaution()"></div>
+      <div class="form-group"><label>Concessionnaire *</label><input id="f-concess" list="dl-concess" placeholder="Nom du concessionnaire"><datalist id="dl-concess"></datalist></div>
+      <div class="form-group"><label>Prix du véhicule (FCFA) *</label><input id="f-prix" type="number" placeholder="34000000" oninput="majFinance()"></div>
+      <div class="form-group"><label>Apport versé en cash (FCFA)</label><input id="f-apport" type="number" placeholder="0" oninput="majFinance()"></div>
+      <div class="form-group"><label>Montant financé (FCFA) — base du mécanisme</label><input id="f-montant" type="number" readonly style="background:var(--sauge-light);font-weight:700;"></div>
       <div class="form-group"><label>Formule *</label><select id="f-formule" onchange="toggleSectionCaution()"><option value="12">12 mois</option><option value="24">24 mois</option></select></div>
       <div class="form-group"><label>Cohorte *</label><select id="f-cohorte"></select></div>
       <div class="form-group"><label>Date de début *</label><input id="f-date" type="date"></div>
@@ -1732,6 +1738,9 @@ h2{letter-spacing:-0.2px;}
     <span style="margin-left:8px;">📦</span>
     <select id="filtre-cohorte-gestion" onchange="filtrerGestionParCohorte(this.value)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:13px;">
       <option value="">Toutes les cohortes</option>
+    </select>
+    <select id="filtre-concess-gestion" onchange="filtrerGestionParConcess(this.value)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:13px;">
+      <option value="">Tous les concessionnaires</option>
     </select>
     <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-muted);cursor:pointer;margin-left:6px;">
       <input type="checkbox" id="chk-inclure-archives" onchange="toggleInclureArchives(this.checked)"> Inclure les archivés
@@ -1866,6 +1875,21 @@ h2{letter-spacing:-0.2px;}
     </div>
   </div>
   <div class="doc-wrapper"><div id="doc-frais-recu" class="doc-a4"></div></div>
+</div>
+<div id="page-doc-apport-recu" class="page">
+  <button onclick="showPage('gestion')" style="background:var(--gold-dark);color:white;border:none;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;min-height:40px;" class="no-print">&#8592; Retour</button>
+  <div class="selecteur-contrat no-print">
+    <h3>💵 Reçu d'apport — Contrats avec apport</h3>
+    <select id="sel-apport-recu" onchange="afficherApportRecu()">
+      <option value="">-- Choisir un contrat avec apport --</option>
+    </select>
+    <div style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;">
+      <button class="btn-orientation" data-orientation="portrait" onclick="setPrintOrientation('portrait')" style="background:rgba(0,0,0,0.28);color:white;border:1px solid rgba(255,255,255,0.35);padding:5px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:700;opacity:1;">📄 Portrait</button>
+      <button class="btn-orientation" data-orientation="landscape" onclick="setPrintOrientation('landscape')" style="background:rgba(0,0,0,0.28);color:white;border:1px solid rgba(255,255,255,0.35);padding:5px 10px;border-radius:6px;cursor:pointer;font-size:11px;opacity:0.45;">🔄 Paysage</button>
+      <button class="btn-print" onclick="imprimerDoc('doc-apport-recu')">🖨️ Imprimer</button>
+    </div>
+  </div>
+  <div class="doc-wrapper"><div id="doc-apport-recu" class="doc-a4"></div></div>
 </div>
 
 <!-- ====== BORDEREAU ====== -->
@@ -2533,7 +2557,7 @@ function afficherCohortes() {
       (co.note ? '<p style="font-size:12px;color:var(--ink);font-style:italic;margin:0 0 10px;">'+esc(co.note)+'</p>' : '') +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;background:var(--bg);border-radius:8px;padding:10px;">' +
         '<div><strong>'+s.nb+'</strong> dossier'+(s.nb>1?'s':'')+' <span style="color:var(--ink-muted);">('+s.nb12+' × 12m, '+s.nb24+' × 24m)</span></div>' +
-        '<div>Montant total : <strong>'+fmt(s.totalMontant)+' F</strong></div>' +
+        '<div>Montant financé : <strong>'+fmt(s.totalMontant)+' F</strong></div>' +
         '<div>💳 Garanties : <strong>'+fmt(s.totalCaution)+' F</strong></div>' +
         '<div>🧾 Frais dossier : <strong>'+fmt(s.totalFrais)+' F</strong></div>' +
         '<div>✅ Loyers encaissés : <strong style="color:var(--success);">'+fmt(s.totalEncaisse)+' F</strong></div>' +
@@ -2719,6 +2743,7 @@ function showPage(id) {
   if(id==='doc-fiche')               { resetDocPage('sel-fiche','doc-fiche'); majSelecteurs(); }
   if(id==='doc-tirage')              { resetDocPage('sel-tirage','doc-tirage'); peuplerSelectCohorteTirage(); setPrintOrientation('landscape'); }
   if(id==='doc-frais-recu')          { resetDocPage('sel-frais-recu','doc-frais-recu'); majSelecteurs(); }
+  if(id==='doc-apport-recu')         { resetDocPage('sel-apport-recu','doc-apport-recu'); majSelecteurs(); }
   if(id==='doc-bordereau')           { resetDocPage('sel-bordereau','doc-bordereau'); majSelecteurs(); }
   if(id==='doc-bordereau-mensuel-12'){ majSelecteurBM(12); }
   if(id==='doc-bordereau-mensuel-24'){ majSelecteurBM(24); }
@@ -2797,6 +2822,7 @@ function chargerDonnees() {
         }
       } catch(e) { console.error('Erreur chargement données:', e); }
       migrerCohortes();
+      migrerApportConcess();
       migrerEcheanciersDepuisPremierPaiement();
       resolve();
     }
@@ -2827,7 +2853,7 @@ function exporter() {
   var blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'maphar_export_'+new Date().toISOString().split('T')[0]+'.json';
+  a.download = 'MAPHAR_Mobility_Sauvegarde_'+new Date().toISOString().split('T')[0]+'.json';
   a.click();
 }
 
@@ -2839,10 +2865,10 @@ function construireDonneesMapharExport() {
 
   /* Contrats actifs */
   var headersContrats = ['N° Contrat','Cohorte','Souscripteur','Officine','Adresse','Téléphone','Email','Véhicule',
-     'Formule','Montant véhicule','N° Chèque garantie','Banque garantie','Caution (F)',
+     'Formule','Montant financé (F)','N° Chèque garantie','Banque garantie','Caution (F)',
      'N° Chèque frais','Banque frais','Frais dossier (F)','Mensualité (F)',
      'Date début','Échéances soldées','Montant encaissé (F)','Reste dû (F)','Progression %',
-     'Caution restituée','Statut'];
+     'Caution restituée','Statut','Concessionnaire','Prix véhicule (F)','Apport (F)'];
   var rowsContrats = [];
   var statutsContrats = [];
   var totC = {montant:0,caution:0,frais:0,paye:0,reste:0};
@@ -2863,7 +2889,8 @@ function construireDonneesMapharExport() {
       c.cautionNumeroCheque||'', c.cautionBanque||'', c.cautionMontant||c.caution||0,
       c.fraisNumeroCheque||'', c.fraisBanque||'', c.fraisMontant||c.frais||0, Math.round(c.mensualite||0),
       c.dateDebut||'', s.nbPaye+'/'+c.formule, Math.round(s.paye), Math.round(reste), pct,
-      c.cautionRestituee ? 'Oui' : 'Non', statut
+      c.cautionRestituee ? 'Oui' : 'Non', statut,
+      c.concessionnaire||'Non renseigné', c.prixVehicule!==undefined?c.prixVehicule:montant, c.apport||0
     ]);
   });
   var nbActifs = rowsContrats.length;
@@ -2889,7 +2916,7 @@ function construireDonneesMapharExport() {
   });
 
   /* Cohortes */
-  var headersCoh = ['Cohorte','Statut','Date lancement','Date livraison','Dossiers','12 mois','24 mois','Montant véhicules (F)','Garanties (F)','Frais dossier (F)','Encaissé (F)','Reste dû (F)','Note'];
+  var headersCoh = ['Cohorte','Statut','Date lancement','Date livraison','Dossiers','12 mois','24 mois','Montant financé (F)','Garanties (F)','Frais dossier (F)','Encaissé (F)','Reste dû (F)','Note'];
   var rowsCoh = [];
   COHORTES.slice().sort(function(a,b){return (a.dateLancement||'').localeCompare(b.dateLancement||'');}).forEach(function(co) {
     var s = getCohorteStats(co.id);
@@ -2898,7 +2925,7 @@ function construireDonneesMapharExport() {
   });
 
   /* Archives */
-  var headersArch = ['N° Contrat','Cohorte','Souscripteur','Officine','Téléphone','Véhicule','Formule','Montant (F)','Caution (F)','Montant encaissé (F)','Date début','Date archivage'];
+  var headersArch = ['N° Contrat','Cohorte','Souscripteur','Officine','Téléphone','Véhicule','Formule','Montant financé (F)','Caution (F)','Montant encaissé (F)','Date début','Date archivage'];
   var rowsArchives = [];
   CONTRATS.forEach(function(c) {
     if (!c.archive) return;
@@ -2920,7 +2947,7 @@ function construireDonneesMapharExport() {
   });
   var rowsRecap = [
     ['Indicateur','Montant (F)'],
-    ['Montant total portefeuille actif', totC.montant],
+    ['Montant financé portefeuille actif', totC.montant],
     ['Total garanties reçues', totC.caution],
     ['Total frais de dossier', totC.frais],
     ['Total encaissé (mensualités)', totC.paye],
@@ -3001,6 +3028,7 @@ async function exporterGoogleSheets() {
     var d = construireDonneesMapharExport();
     var payload = {
       app: 'MAPHAR Mobility',
+      titre: 'MAPHAR Mobility — Portefeuille des contrats — ' + new Date().toISOString().split('T')[0],
       dateExport: d.dateExport,
       sheets: {
         'Contrats actifs':   {headers: d.contrats.headers,  rows: d.contrats.rows},
@@ -3067,7 +3095,7 @@ function exporterExcel() {
         var blob = new Blob(['\uFEFF' + csv], {type: 'text/csv;charset=utf-8;'});
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'MAPHAR_export_' + new Date().toISOString().split('T')[0] + '.csv';
+        a.download = 'MAPHAR_Mobility_Export_' + new Date().toISOString().split('T')[0] + '.csv';
         a.click();
         showToast('📄 Export CSV généré (Excel indisponible hors ligne).', 'info');
       }
@@ -3128,10 +3156,10 @@ function exporterExcel() {
 
   /* ── Feuille 1 : Contrats actifs (TOUS les champs) ── */
   var headersContrats = ['N° Contrat','Cohorte','Souscripteur','Officine','Adresse','Téléphone','Email','Véhicule',
-     'Formule','Montant véhicule','N° Chèque garantie','Banque garantie','Caution (F)',
+     'Formule','Montant financé (F)','N° Chèque garantie','Banque garantie','Caution (F)',
      'N° Chèque frais','Banque frais','Frais dossier (F)','Mensualité (F)',
      'Date début','Échéances soldées','Montant encaissé (F)','Reste dû (F)','Progression %',
-     'Caution restituée','Statut'];
+     'Caution restituée','Statut','Concessionnaire','Prix véhicule (F)','Apport (F)'];
   var rowsContrats = [];
   var statutsContrats = [];
   var totC = {montant:0,caution:0,frais:0,paye:0,reste:0};
@@ -3152,7 +3180,8 @@ function exporterExcel() {
       c.cautionNumeroCheque||'', c.cautionBanque||'', c.cautionMontant||c.caution||0,
       c.fraisNumeroCheque||'', c.fraisBanque||'', c.fraisMontant||c.frais||0, Math.round(c.mensualite||0),
       c.dateDebut||'', s.nbPaye+'/'+c.formule, Math.round(s.paye), Math.round(reste), pct,
-      c.cautionRestituee ? 'Oui' : 'Non', statut
+      c.cautionRestituee ? 'Oui' : 'Non', statut,
+      c.concessionnaire||'Non renseigné', c.prixVehicule!==undefined?c.prixVehicule:montant, c.apport||0
     ]);
   });
   rowsContrats.push(['TOTAL','','','','','','','','', totC.montant,'','', totC.caution,'','', totC.frais,'','','', totC.paye, totC.reste,'','','']);
@@ -3213,7 +3242,7 @@ function exporterExcel() {
   XLSX.utils.book_append_sheet(wb, wsEch, 'Échéanciers');
 
   /* ── Feuille 3 : Cohortes ── */
-  var headersCoh = ['Cohorte','Statut','Date lancement','Date livraison','Dossiers','12 mois','24 mois','Montant véhicules (F)','Garanties (F)','Frais dossier (F)','Encaissé (F)','Reste dû (F)','Note'];
+  var headersCoh = ['Cohorte','Statut','Date lancement','Date livraison','Dossiers','12 mois','24 mois','Montant financé (F)','Garanties (F)','Frais dossier (F)','Encaissé (F)','Reste dû (F)','Note'];
   var rowsCoh = [];
   COHORTES.slice().sort(function(a,b){return (a.dateLancement||'').localeCompare(b.dateLancement||'');}).forEach(function(co) {
     var s = getCohorteStats(co.id);
@@ -3234,7 +3263,7 @@ function exporterExcel() {
   XLSX.utils.book_append_sheet(wb, wsCoh, 'Cohortes');
 
   /* ── Feuille 4 : Archives ── */
-  var headersArch = ['N° Contrat','Cohorte','Souscripteur','Officine','Téléphone','Véhicule','Formule','Montant (F)','Caution (F)','Montant encaissé (F)','Date début','Date archivage'];
+  var headersArch = ['N° Contrat','Cohorte','Souscripteur','Officine','Téléphone','Véhicule','Formule','Montant financé (F)','Caution (F)','Montant encaissé (F)','Date début','Date archivage'];
   var rowsArchives = [];
   var nbArchives = 0;
   CONTRATS.forEach(function(c) {
@@ -3275,7 +3304,7 @@ function exporterExcel() {
     ['RÉCAPITULATIF FINANCIER MAPHAR MOBILITY — '+dateExport, ''],
     ['',''],
     ['Indicateur','Montant (F)'],
-    ['Montant total portefeuille actif', totalMontant],
+    ['Montant financé portefeuille actif', totalMontant],
     ['Total garanties reçues', totalCaution],
     ['Total frais de dossier', totalFrais],
     ['Total encaissé (mensualités)', totalPaye],
@@ -3311,7 +3340,8 @@ function exporterExcel() {
   }
   XLSX.utils.book_append_sheet(wb, wsRecap, 'Récapitulatif');
 
-  var nomFichier = 'MAPHAR_export_'+new Date().toISOString().split('T')[0]+'.xlsx';
+  wb.Props = {Title:'MAPHAR Mobility — Portefeuille des contrats', Subject:'Export du '+new Date().toLocaleDateString('fr-FR'), Author:'MAPHAR', Company:'MAPHAR'};
+  var nomFichier = 'MAPHAR_Mobility_Portefeuille_'+new Date().toISOString().split('T')[0]+'.xlsx';
   XLSX.writeFile(wb, nomFichier);
   showToast('✅ Export Excel généré : '+nomFichier, 'success');
 }
@@ -3334,6 +3364,7 @@ function importerDonnees(e) {
       COMPTEURS = data.compteurs || {contrat:1,caution:1,bordereau:1,recu:1,solde:1,pv:1,cohorte:1};
       if(!COMPTEURS.cohorte) COMPTEURS.cohorte = 1;
       migrerCohortes();
+      migrerApportConcess();
       migrerEcheanciersDepuisPremierPaiement();
       sauvegarder(false);
       rafraichirSelecteurs();
@@ -3367,6 +3398,129 @@ function toggleSectionCaution() {
   if(label) label.textContent = formule===12 ? '20% du montant' : '30% du montant';
   if(secFrais) secFrais.style.display = formule===24 ? 'block' : 'none';
   majMontantsCaution();
+}
+var CONCESS_FILTRE_GESTION = '';
+function prixV(c){ return c.prixVehicule!==undefined ? c.prixVehicule : c.montant; }
+function aApport(c){ return (c.apport||0) > 0; }
+function filtrerGestionParConcess(v){ CONCESS_FILTRE_GESTION = v||''; PAGE_GESTION = 1; afficherListeContrats(); }
+function peuplerFiltreConcess(){
+  var sel = document.getElementById('filtre-concess-gestion'); if(!sel) return;
+  var noms = {}; CONTRATS.forEach(function(c){ noms[c.concessionnaire||'Non renseigné']=1; });
+  if(CONCESS_FILTRE_GESTION) noms[CONCESS_FILTRE_GESTION]=1;
+  sel.innerHTML = '<option value="">Tous les concessionnaires</option>' + Object.keys(noms).sort().map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join('');
+  sel.value = CONCESS_FILTRE_GESTION;
+}
+function apportRowsA(c){ if(!aApport(c)) return '';
+  var t='color:var(--ink-muted);padding:2px 0;', v='font-weight:700;padding:2px 0;text-align:right;';
+  return '<tr><td style="'+t+'">Apport versé à MAPHAR :</td><td style="'+v+'">'+fmt(c.apport)+' FCFA</td></tr>'+
+         '<tr><td style="'+t+'">Montant financé :</td><td style="'+v+'">'+fmt(c.montant)+' FCFA</td></tr>'; }
+function apportRowsB(c){ if(!aApport(c)) return '';
+  var t='padding:4px;border:none;', v='padding:4px;border:none;text-align:right;';
+  return '<tr><td style="'+t+'"><strong>Apport versé à MAPHAR :</strong></td><td style="'+v+'">'+fmt(c.apport)+' FCFA</td><td style="'+t+'"></td></tr>'+
+         '<tr><td style="'+t+'"><strong>Montant financé :</strong></td><td style="'+v+'">'+fmt(c.montant)+' FCFA</td><td style="'+t+'"></td></tr>'; }
+function apportRowsC(c){ if(!aApport(c)) return '';
+  var t='padding:3px 6px;', v='padding:3px 6px;text-align:right;font-weight:700;';
+  return '<tr><td style="'+t+'">Prix du véhicule</td><td style="'+v+'">'+fmt(prixV(c))+' F</td></tr>'+
+         '<tr><td style="'+t+'">Apport versé à MAPHAR</td><td style="'+v+'">'+fmt(c.apport)+' F</td></tr>'; }
+function fichePrixHtml(c){
+  var p='<p style="margin:1px 0;">';
+  var conc = (c.concessionnaire && c.concessionnaire!=='Non renseigné') ? p+'<strong>Concessionnaire :</strong> '+esc(c.concessionnaire)+'</p>' : '';
+  if(!aApport(c)) return conc+p+'<strong>Montant total véhicule :</strong> <strong>'+fmt(c.montant)+' FCFA</strong></p>';
+  return conc+p+'<strong>Prix du véhicule :</strong> <strong>'+fmt(prixV(c))+' FCFA</strong></p>'+
+    p+'<strong>Apport versé à MAPHAR :</strong> <strong>'+fmt(c.apport)+' FCFA</strong></p>'+
+    p+'<strong>Montant financé :</strong> <strong>'+fmt(c.montant)+' FCFA</strong></p>';
+}
+function afficherApportRecu() {
+  var idx = document.getElementById('sel-apport-recu').value;
+  var el = document.getElementById('doc-apport-recu');
+  if(idx===''){ el.innerHTML='<p style="color:var(--ink-muted);font-style:italic;padding:40px;text-align:center;">Sélectionnez un contrat avec apport pour générer le reçu d\'apport</p>'; return; }
+  var c = CONTRATS[idx], ap = c.apport||0, num = 'RA-'+c.numero;
+  var inp = function(v,cl,ph){ return '<input class="doc-input '+(cl||'')+'" value="'+esc(v||'')+'"'+(ph?' placeholder="'+ph+'"':'')+' />'; };
+  var lab = 'color:var(--ink-muted);padding:3px 0;width:42%;', val = 'font-weight:600;padding:3px 0;';
+  var conc = (c.concessionnaire && c.concessionnaire!=='Non renseigné') ? c.concessionnaire : '';
+  el.innerHTML =
+    '<div style="background:var(--sauge-light);padding:6px 12px;border-radius:6px;margin-bottom:8px;font-size:9.5px;color:var(--sauge-dark);border:1px solid var(--border);" class="no-print">✏️ <strong>Tous les champs sont modifiables</strong> avant impression</div>'+
+    '<div style="display:flex;align-items:center;margin-bottom:8px;border-bottom:3px double var(--sauge-dark);padding-bottom:6px;">'+
+    '<img src="'+MAPHAR_LOGO+'" style="width:60px;height:60px;object-fit:contain;margin-right:12px;flex-shrink:0;" />'+
+    '<div style="flex:1;text-align:center;"><h2 style="margin:0 0 1px;font-size:11pt;color:var(--charcoal);">MUTUELLE POUR L\'ASSURANCE DES PHARMACIENS</h2>'+
+    '<p style="font-size:8pt;margin:0;color:var(--ink-muted);">Convention tripartite de financement véhicule — Bridge Bank</p></div></div>'+
+    '<div style="background:var(--sauge-dark);color:white;text-align:center;padding:7px 10px;border-radius:6px;margin-bottom:8px;">'+
+    '<h3 style="margin:0;font-size:12pt;letter-spacing:1px;">REÇU D\'APPORT</h3>'+
+    '<p style="margin:2px 0 0;font-size:8pt;opacity:0.9;">N° <input class="doc-input doc-input-md" value="'+esc(num)+'" style="color:white;background:rgba(255,255,255,0.15);" /> &nbsp;|&nbsp; Date : <input class="doc-input doc-input-md" value="'+auj()+'" style="color:white;background:rgba(255,255,255,0.15);" /> &nbsp;|&nbsp; Lieu : <input class="doc-input doc-input-sm" value="Abidjan" style="color:white;background:rgba(255,255,255,0.15);" /></p></div>'+
+    '<div style="background:var(--sauge-light);border:3px solid var(--sauge-dark);border-radius:10px;padding:14px;text-align:center;margin-bottom:10px;">'+
+    '<p style="font-size:8.5pt;color:var(--ink-muted);margin:0 0 4px;text-transform:uppercase;letter-spacing:1px;">Montant de l\'apport reçu</p>'+
+    '<p style="font-size:22pt;font-weight:900;color:var(--sauge-dark);margin:0;line-height:1.1;"><input class="doc-input doc-input-num" type="text" value="'+fmt(ap)+'" style="font-size:22pt;font-weight:900;color:var(--sauge-dark);text-align:center;width:220px;" /> FCFA</p>'+
+    '<p style="font-size:8pt;color:var(--sauge-dark);margin:4px 0 0;">(Versé sur le compte de MAPHAR — part du prix du véhicule réglée comptant)</p></div>'+
+    '<div style="border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:8.5pt;">'+
+    '<p style="font-weight:700;color:var(--sauge-dark);margin:0 0 5px;font-size:9pt;border-bottom:1px solid var(--border);padding-bottom:3px;">👤 SOUSCRIPTEUR</p>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;">'+
+    '<p style="margin:1px 0;"><span style="color:var(--ink-muted);">Nom :</span> <strong>'+inp(c.nom)+'</strong></p>'+
+    '<p style="margin:1px 0;"><span style="color:var(--ink-muted);">N° Contrat :</span> <strong>'+esc(c.numero)+'</strong></p>'+
+    '<p style="margin:1px 0;"><span style="color:var(--ink-muted);">Officine :</span> '+inp(c.officine,'','—')+'</p>'+
+    '<p style="margin:1px 0;"><span style="color:var(--ink-muted);">Tél :</span> '+inp(c.tel,'','—')+'</p></div></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">'+
+    '<div style="border:1px solid var(--sauge);border-radius:6px;padding:8px 10px;font-size:8.5pt;">'+
+    '<p style="font-weight:700;color:var(--sauge-dark);margin:0 0 5px;font-size:9pt;">🏦 RÈGLEMENT DE L\'APPORT</p>'+
+    '<table style="width:100%;font-size:8pt;border-collapse:collapse;">'+
+    '<tr><td style="'+lab+'">Mode :</td><td style="'+val+'">'+inp('Virement','doc-input-md')+'</td></tr>'+
+    '<tr><td style="'+lab+'">Référence :</td><td style="'+val+'">'+inp('','doc-input-md','N° opération / chèque')+'</td></tr>'+
+    '<tr><td style="'+lab+'">Banque :</td><td style="'+val+'">'+inp('','doc-input-md','—')+'</td></tr>'+
+    '<tr><td style="'+lab+'">Date de versement :</td><td style="'+val+'">'+inp('','doc-input-md','jj/mm/aaaa')+'</td></tr></table></div>'+
+    '<div style="border:1px solid var(--border);border-radius:6px;padding:8px 10px;background:var(--bg);font-size:8.5pt;">'+
+    '<p style="font-weight:700;color:var(--ink-muted);margin:0 0 5px;font-size:9pt;">📋 RAPPEL CONTRAT</p>'+
+    '<table style="width:100%;font-size:8pt;border-collapse:collapse;">'+
+    '<tr><td style="'+lab+'">Véhicule :</td><td style="'+val+'">'+inp(c.vehicule)+'</td></tr>'+
+    (conc?'<tr><td style="'+lab+'">Concessionnaire :</td><td style="'+val+'">'+esc(conc)+'</td></tr>':'')+
+    '<tr><td style="'+lab+'">Prix du véhicule :</td><td style="'+val+'text-align:right;">'+fmt(prixV(c))+' FCFA</td></tr>'+
+    '<tr><td style="'+lab+'">Apport versé :</td><td style="'+val+'text-align:right;">'+fmt(ap)+' FCFA</td></tr>'+
+    '<tr><td style="'+lab+'">Montant financé :</td><td style="'+val+'text-align:right;">'+fmt(c.montant)+' FCFA</td></tr>'+
+    '<tr><td style="'+lab+'">Formule :</td><td style="'+val+'text-align:right;">'+c.formule+' mois × '+fmt(c.mensualite)+' FCFA</td></tr></table></div></div>'+
+    '<div style="border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:8.5pt;">'+
+    '<p style="margin:1px 0;">• MAPHAR reconnaît avoir reçu du souscripteur la somme indiquée ci-dessus, versée sur son compte au titre de l\'apport sur le véhicule désigné.</p>'+
+    '<p style="margin:1px 0;">• Cet apport vient en déduction du prix du véhicule ; seul le solde (montant financé) est réglé selon le mécanisme de la convention tripartite.</p>'+
+    '<p style="margin:1px 0;">• Ce reçu est établi en double exemplaire : un pour le souscripteur, un conservé par MAPHAR.</p></div>'+
+    '<div class="sig-grid"><div><p style="font-size:9pt;font-weight:700;">Le Souscripteur</p><p style="font-size:7.5pt;font-style:italic;color:var(--ink-muted);">(Signature précédée de « Lu et approuvé »)</p><div class="sig-box"></div></div>'+
+    '<div><p style="font-size:9pt;font-weight:700;">Président MAPHAR</p><p style="font-size:7.5pt;font-style:italic;color:var(--ink-muted);">(Cachet et signature)</p><div class="sig-box"></div></div></div>';
+  majFooterImpression('Reçu d\'apport — ' + esc(c.numero));
+}
+function majFinance() {
+  var prix = parseFloat((document.getElementById('f-prix')||{}).value||0)||0;
+  var apport = parseFloat((document.getElementById('f-apport')||{}).value||0)||0;
+  var el = document.getElementById('f-montant');
+  if(el) el.value = prix>0 ? Math.max(prix-apport,0) : '';
+  majMontantsCaution();
+}
+function peuplerDatalistConcess() {
+  var dl = document.getElementById('dl-concess'); if(!dl) return;
+  var noms = {};
+  CONTRATS.forEach(function(c){ if(c.concessionnaire && c.concessionnaire!=='Non renseigné') noms[c.concessionnaire]=1; });
+  dl.innerHTML = Object.keys(noms).sort().map(function(n){return '<option value="'+esc(n)+'">';}).join('');
+}
+function migrerApportConcess() {
+  CONTRATS.forEach(function(c){
+    if(c.prixVehicule===undefined) c.prixVehicule = c.montant;
+    if(c.apport===undefined) c.apport = 0;
+    if(!c.concessionnaire) c.concessionnaire = 'Non renseigné';
+  });
+}
+function afficherConcessionnairesDashboard() {
+  var ref = document.getElementById('d-cohortes-cards'); if(!ref || !ref.parentNode) return;
+  var bloc = document.getElementById('d-concess-bloc');
+  if(!bloc) { bloc = document.createElement('div'); bloc.id='d-concess-bloc'; bloc.style.cssText='margin-top:18px;'; ref.parentNode.insertAdjacentElement('afterend', bloc); }
+  var g = {}, T = {nb:0,prix:0,apport:0,fin:0,paye:0,reste:0,ret:0};
+  CONTRATS.forEach(function(c){
+    if(c.archive) return;
+    var k = c.concessionnaire || 'Non renseigné';
+    var st = getStats(c);
+    var o = g[k] = g[k] || {nb:0,prix:0,apport:0,fin:0,paye:0,reste:0,ret:0};
+    var prix = c.prixVehicule!==undefined ? c.prixVehicule : c.montant, ap = c.apport||0;
+    [o,T].forEach(function(x){ x.nb++; x.prix+=prix; x.apport+=ap; x.fin+=c.montant; x.paye+=st.paye; x.reste+=c.montant-st.paye; if(st.nbRetard>0) x.ret++; });
+  });
+  var tdS = 'padding:6px 8px;text-align:right;border-bottom:1px solid var(--sauge);white-space:nowrap;';
+  var ligne = function(lib,o,st){ return '<tr'+(st||'')+'><td style="padding:6px 8px;border-bottom:1px solid var(--sauge);font-weight:600;">'+(st?esc(lib):'<a href="#" onclick="filtrerGestionParConcess(decodeURIComponent(\''+encodeURIComponent(lib)+'\'));showPage(\'gestion\');return false;" style="color:inherit;text-decoration:underline;">'+esc(lib)+'</a>')+'</td>'+[o.nb,fmt(o.prix),fmt(o.apport),fmt(o.fin),fmt(o.paye),fmt(o.reste),o.ret].map(function(v){return '<td style="'+tdS+'">'+v+'</td>';}).join('')+'</tr>'; };
+  var rows = Object.keys(g).sort().map(function(k){ return ligne(k,g[k]); }).join('');
+  var th = function(t,l){return '<th style="padding:6px 8px;text-align:'+(l?'left':'right')+';background:var(--success);color:white;font-size:11px;white-space:nowrap;">'+t+'</th>';};
+  bloc.innerHTML = '<h3 style="margin:0 0 8px;">🚗 Par concessionnaire</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr>'+th('Concessionnaire',1)+th('Contrats')+th('Prix véhicules')+th('Apports')+th('Financé')+th('Encaissé')+th('Reste dû')+th('En retard')+'</tr></thead><tbody>'+(rows||'<tr><td colspan="8" style="padding:8px;font-style:italic;">Aucun contrat</td></tr>')+ligne('TOTAL',T,' style="font-weight:800;background:var(--sauge-light);"')+'</tbody></table></div>';
 }
 function majMontantsCaution() {
   var montant = parseFloat((document.getElementById('f-montant')||{}).value||0);
@@ -3417,6 +3571,9 @@ function ouvrirFormCreation() {
   document.getElementById('f-montant').disabled = false;
   document.getElementById('f-formule').disabled = false;
   document.getElementById('f-date').disabled = false;
+  document.getElementById('f-prix').disabled = false; document.getElementById('f-apport').disabled = false;
+  document.getElementById('f-prix').value=''; document.getElementById('f-apport').value=''; document.getElementById('f-concess').value='';
+  peuplerDatalistConcess();
   ['f-nom','f-officine','f-adresse','f-tel','f-email','f-vehicule','f-montant','f-date','f-caution-cheque','f-caution-montant','f-caution-banque','f-frais-cheque','f-frais-montant','f-frais-banque'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
   toggleSectionCaution();
   peuplerSelectCohorteForm(COHORTE_ACTIVE_PAR_DEFAUT());
@@ -3440,6 +3597,10 @@ function modifierContrat(idx) {
   document.getElementById('f-email').value = c.email || '';
   document.getElementById('f-vehicule').value = c.vehicule || '';
   document.getElementById('f-montant').value = c.montant || '';
+  document.getElementById('f-prix').value = (c.prixVehicule!==undefined ? c.prixVehicule : c.montant) || '';
+  document.getElementById('f-apport').value = c.apport || 0;
+  document.getElementById('f-concess').value = (c.concessionnaire && c.concessionnaire!=='Non renseigné') ? c.concessionnaire : '';
+  peuplerDatalistConcess();
   document.getElementById('f-formule').value = c.formule || 12;
   document.getElementById('f-date').value = c.dateDebut || '';
   // Remplir les champs caution si disponibles (lecture seule en modif)
@@ -3453,6 +3614,7 @@ function modifierContrat(idx) {
   peuplerSelectCohorteForm(c.cohorteId);
   // Désactiver les champs financiers (ne pas recalculer les échéances)
   document.getElementById('f-montant').disabled = true;
+  document.getElementById('f-prix').disabled = true; document.getElementById('f-apport').disabled = true;
   document.getElementById('f-formule').disabled = true;
   document.getElementById('f-date').disabled = true;
   document.getElementById('form-contrat').style.display='block';
@@ -3543,13 +3705,14 @@ function enregistrerContrat() {
     CONTRATS[idx].tel = document.getElementById('f-tel').value.trim();
     CONTRATS[idx].email = document.getElementById('f-email').value.trim();
     CONTRATS[idx].vehicule = document.getElementById('f-vehicule').value.trim();
+    CONTRATS[idx].concessionnaire = document.getElementById('f-concess').value.trim() || 'Non renseigné';
     var elFCoh = document.getElementById('f-cohorte');
     if(elFCoh && elFCoh.value) CONTRATS[idx].cohorteId = parseInt(elFCoh.value);
     // Champs caution/frais : éditables en modification, mais jusqu'ici jamais repris dans l'objet
     // sauvegardé (seuls nom/officine/adresse/tel/email/vehicule/cohorteId l'étaient). Corrigé ici.
     var elCC2 = document.getElementById('f-caution-cheque'); if(elCC2) CONTRATS[idx].cautionNumeroCheque = elCC2.value.trim();
     var elCB2 = document.getElementById('f-caution-banque'); if(elCB2) CONTRATS[idx].cautionBanque = elCB2.value.trim();
-    if(CONTRATS[idx].formule === 24) {
+    if(parseInt(CONTRATS[idx].formule)===24) {
       var elFC2 = document.getElementById('f-frais-cheque'); if(elFC2) CONTRATS[idx].fraisNumeroCheque = elFC2.value.trim();
       var elFB2 = document.getElementById('f-frais-banque'); if(elFB2) CONTRATS[idx].fraisBanque = elFB2.value.trim();
     }
@@ -3564,6 +3727,13 @@ function enregistrerContrat() {
   }
 
   // MODE CRÉATION
+  majFinance();
+  var prixV = parseFloat(document.getElementById('f-prix').value)||0;
+  var apportV = parseFloat(document.getElementById('f-apport').value)||0;
+  var concess = document.getElementById('f-concess').value.trim();
+  if(!concess) { alert('⚠️ Le concessionnaire est obligatoire'); return; }
+  if(prixV<=0) { alert('⚠️ Le prix du véhicule doit être supérieur à 0'); return; }
+  if(apportV<0 || apportV>=prixV) { alert('⚠️ L\'apport doit être compris entre 0 et le prix du véhicule (exclu)'); return; }
   var montant = parseFloat(document.getElementById('f-montant').value);
   var dateD = document.getElementById('f-date').value;
   if(!montant || montant <= 0) { alert('⚠️ Le montant doit être un nombre positif supérieur à 0'); return; }
@@ -3606,6 +3776,9 @@ function enregistrerContrat() {
     email:document.getElementById('f-email').value.trim(),
     vehicule:document.getElementById('f-vehicule').value.trim(),
     montant:montant,
+    prixVehicule:prixV,
+    apport:apportV,
+    concessionnaire:concess,
     formule:formule,
     cohorteId:cohorteId,
     caution:caution,
@@ -3689,7 +3862,7 @@ function afficherArchives() {
     return;
   }
   var html = '<p style="font-size:12px;color:var(--ink-muted);margin-bottom:8px;">'+archives.length+' contrat(s) archivé(s)</p>';
-  html += '<table class="table-contrats"><thead><tr><th>N° Contrat</th><th>Souscripteur</th><th>Formule</th><th>Montant total</th><th>Date archivage</th><th>Actions</th></tr></thead><tbody>';
+  html += '<table class="table-contrats"><thead><tr><th>N° Contrat</th><th>Souscripteur</th><th>Formule</th><th>Montant financé</th><th>Date archivage</th><th>Actions</th></tr></thead><tbody>';
   archives.forEach(function(item) {
     var c = item.c, i = item.i;
     html += '<tr style="opacity:0.8;">';
@@ -3753,6 +3926,7 @@ function afficherListeContrats() {
   CONTRATS.forEach(function(c, i) {
     if(c.archive && !INCLURE_ARCHIVES_RECHERCHE) return; // exclure archivés sauf si case cochée
     if(!matchCohorte(c)) return;
+    if(CONCESS_FILTRE_GESTION && (c.concessionnaire||'Non renseigné')!==CONCESS_FILTRE_GESTION) return;
     if(!SEARCH_TERME) { indicesAffiches.push(i); return; }
     if ((c.numero||'').toLowerCase().includes(SEARCH_TERME) ||
         (c.nom||'').toLowerCase().includes(SEARCH_TERME) ||
@@ -3762,6 +3936,7 @@ function afficherListeContrats() {
       indicesAffiches.push(i);
     }
   });
+  peuplerFiltreConcess();
   var selCoh = document.getElementById('filtre-cohorte-gestion');
   if(selCoh) selCoh.value = COHORTE_FILTRE_GESTION || '';
   if(!CONTRATS.length) {
@@ -4010,7 +4185,7 @@ function afficherTableauPaiements(idx) {
 
   // Bannière fin de contrat automatique
   if(reste <= 0 && stats.nbPaye === c.formule) {
-    var caution = c.caution || (c.formule === 12 ? c.montant * 0.20 : c.montant * 0.30);
+    var caution = c.caution || (parseInt(c.formule)===12 ? c.montant * 0.20 : c.montant * 0.30);
     if(!c.cautionRestituee) {
       html += '<div style="background:linear-gradient(135deg,var(--success-light),var(--success-light));border:3px solid var(--success);border-radius:12px;padding:20px;margin-top:16px;text-align:center;">' +
         '<p style="font-size:20px;margin:0 0 6px;">🏁</p>' +
@@ -4134,7 +4309,7 @@ function genererApercuRecu(idxC, idxE) {
   var c = CONTRATS[idxC];
   var e = c.echeances[idxE];
   document.getElementById('apercu-titre').textContent = '📄 Aperçu — '+c.numero+' · M'+e.num+'/'+c.formule;
-  var numero = '2026-RP-'+String(COMPTEURS.recu).padStart(3,'0');
+  var numero = new Date().getFullYear()+'-RP-'+String(COMPTEURS.recu).padStart(3,'0');
   var html = buildDocRecu(c, e, numero, false);
   document.getElementById('apercu-doc').innerHTML = html;
   majFooterImpression('Reçu de Paiement — ' + esc(c.numero) + ' M' + e.num + '/' + c.formule);
@@ -4242,10 +4417,10 @@ function afficherDashboard() {
   
   CONTRATS.forEach(function(c) {
     if(c.archive) return; // exclure archivés
-    if (c.formule === 12) {
+    if (parseInt(c.formule)===12) {
       nbContrats12++;
       totalCaut12 += (c.caution || c.montant * 0.20);
-    } else if (c.formule === 24) {
+    } else if (parseInt(c.formule)===24) {
       nbContrats24++;
       totalCaut24 += (c.caution || c.montant * 0.30);
       totalFrais += (c.frais || c.montant * 0.05);
@@ -4275,6 +4450,7 @@ function afficherDashboard() {
   afficherAlertesDashboard();
   verifierChequesADeposer();
   afficherCohortesDashboard();
+  afficherConcessionnairesDashboard();
 }
 
 function majSelecteurs() {
@@ -4303,6 +4479,14 @@ function majSelecteurs() {
       if (c.archive) return;
       if (parseInt(c.formule) !== 24) return;
       selFrais.innerHTML += '<option value="' + i + '">' + esc(c.numero) + ' — ' + esc(c.nom) + '</option>';
+    });
+  }
+  var selAp = document.getElementById('sel-apport-recu');
+  if (selAp) {
+    selAp.innerHTML = '<option value="">-- Choisir un contrat avec apport --</option>';
+    CONTRATS.forEach(function(c, i) {
+      if (c.archive || !((c.apport||0) > 0)) return;
+      selAp.innerHTML += '<option value="' + i + '">' + esc(c.numero) + ' — ' + esc(c.nom) + '</option>';
     });
   }
 }
@@ -4466,7 +4650,7 @@ function majSelecteursRestitution() {
   el.innerHTML = '<option value="">-- Choisir un contrat --</option>';
   CONTRATS.forEach(function(c, i) {
     if(c.archive) return; // exclure les archivés
-    var caution = c.caution || c.montant*(c.formule===12?0.20:0.30);
+    var caution = c.caution || c.montant*(parseInt(c.formule)===12?0.20:0.30);
     var s = getStats(c);
     var contratTermine = s.nbPaye === c.formule;
     var statut = c.cautionRestituee ? '✅ Restituée' : (contratTermine ? '🏁 Terminé — Prêt à restituer' : '🔄 En cours ('+s.nbPaye+'/'+c.formule+')');
@@ -4592,8 +4776,9 @@ function afficherCaution() {
     '<div style="border:1px solid var(--border);border-radius:6px;padding:8px 10px;background:var(--bg);font-size:8.5pt;">'+
     '<p style="font-weight:700;color:var(--ink-muted);margin:0 0 5px;font-size:9pt;">📋 RAPPEL CONTRAT</p>'+
     '<table style="width:100%;font-size:8pt;border-collapse:collapse;">'+
-    '<tr><td style="color:var(--ink-muted);padding:2px 0;width:55%;">Montant total véhicule :</td>'+
-    '<td style="font-weight:700;padding:2px 0;text-align:right;"><input class="doc-input doc-input-num" style="font-size:8pt;text-align:right;" value="'+fmt(c.montant)+'" /> FCFA</td></tr>'+
+    '<tr><td style="color:var(--ink-muted);padding:2px 0;width:55%;">Prix du véhicule :</td>'+
+    '<td style="font-weight:700;padding:2px 0;text-align:right;"><input class="doc-input doc-input-num" style="font-size:8pt;text-align:right;" value="'+fmt(prixV(c))+'" /> FCFA</td></tr>'+
+    apportRowsA(c)+
     '<tr><td style="color:var(--ink-muted);padding:2px 0;">Caution ('+pctLabel+') :</td>'+
     '<td style="font-weight:600;padding:2px 0;text-align:right;color:'+couleur+';">'+fmt(c.caution)+' FCFA</td></tr>'+
     (is12 ? '' :
@@ -4613,7 +4798,7 @@ function afficherCaution() {
     '<div style="border:1px solid var(--gold);background:var(--gold-light);border-radius:6px;padding:7px 10px;margin-bottom:10px;font-size:7.8pt;color:var(--gold-dark);">'+
     '<p style="font-weight:700;margin:0 0 3px;font-size:8.5pt;color:var(--gold-dark);">⚠️ CONDITIONS DE LA CAUTION</p>'+
     '<p style="margin:1px 0;">• La caution est restituable en fin de contrat, sous réserve du règlement intégral de toutes les mensualités.</p>'+
-    '<p style="margin:1px 0;">• Les mensualités sont calculées sur le montant total du véhicule toutes taxes comprises.</p>'+
+    '<p style="margin:1px 0;">• Les mensualités sont calculées sur '+(aApport(c)?'le montant financé (prix du véhicule TTC diminué de l\'apport versé)':'le montant total du véhicule toutes taxes comprises')+'.</p>'+
     '<p style="margin:1px 0;">• Le véhicule demeure la propriété exclusive de MAPHAR jusqu\'au paiement intégral des échéances.</p>'+
     (is12 ? '' : '<p style="margin:1px 0;color:var(--gold-dark);">• Les frais de dossier (5%) sont définitivement acquis à MAPHAR et ne sont en aucun cas restituables.</p>')+
     '</div>'+
@@ -4686,7 +4871,7 @@ function afficherFicheContrat() {
     '<p class="bloc-titre" style="color:'+couleur+';">🚗 VÉHICULE ET FINANCEMENT</p>'+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:9pt;">'+
     '<p style="margin:1px 0;grid-column:1/-1;"><strong>Véhicule :</strong> <input class="doc-input doc-input-xl" value="'+esc(c.vehicule||'')+'" /></p>'+
-    '<p style="margin:1px 0;"><strong>Montant total véhicule :</strong> <strong>'+fmt(c.montant)+' FCFA</strong></p>'+
+    fichePrixHtml(c)+
     '<p style="margin:1px 0;"><strong>Formule choisie :</strong> '+c.formule+' mois</p>'+
     '<p style="margin:1px 0;"><strong>Mensualité :</strong> <strong>'+fmt(c.mensualite)+' FCFA</strong></p>'+
     '<p style="margin:1px 0;"><strong>Date de souscription :</strong> '+dateFR(c.dateDebut)+'</p>'+
@@ -4734,12 +4919,12 @@ function afficherEtatTirage() {
   var coh = getCohorteById(cohId);
   var dossiers = CONTRATS.filter(function(c){ return parseInt(c.cohorteId) === parseInt(cohId); });
 
-  var totMontant=0, totMensualite=0, totCaution=0, totFrais=0;
+  var totMontant=0, totPrix=0, totApport=0, totMensualite=0, totCaution=0, totFrais=0;
   var lignes = '';
   dossiers.forEach(function(c, i) {
     var caution = c.cautionMontant || c.caution || 0;
     var frais = c.fraisMontant || c.frais || 0;
-    totMontant += c.montant||0; totMensualite += c.mensualite||0; totCaution += caution; totFrais += frais;
+    totMontant += c.montant||0; totPrix += prixV(c); totApport += c.apport||0; totMensualite += c.mensualite||0; totCaution += caution; totFrais += frais;
     lignes +=
       '<tr>'+
       '<td style="text-align:center;">'+(i+1)+'</td>'+
@@ -4749,6 +4934,9 @@ function afficherEtatTirage() {
       '<td>'+esc(c.tel||'—')+'</td>'+
       '<td style="font-size:8pt;">'+esc(c.email||'—')+'</td>'+
       '<td>'+esc(c.vehicule||'—')+'</td>'+
+      '<td>'+esc((c.concessionnaire&&c.concessionnaire!=='Non renseigné')?c.concessionnaire:'—')+'</td>'+
+      '<td style="text-align:right;">'+fmt(prixV(c))+' F</td>'+
+      '<td style="text-align:right;">'+((c.apport||0)>0?fmt(c.apport)+' F':'—')+'</td>'+
       '<td style="text-align:right;">'+fmt(c.montant)+' F</td>'+
       '<td style="text-align:right;">'+fmt(c.mensualite)+' F</td>'+
       '<td style="text-align:right;">'+fmt(caution)+' F</td>'+
@@ -4786,7 +4974,10 @@ function afficherEtatTirage() {
     '<th style="padding:5px 4px;text-align:left;">Contact</th>'+
     '<th style="padding:5px 4px;text-align:left;">Email</th>'+
     '<th style="padding:5px 4px;text-align:left;">Véhicule</th>'+
-    '<th style="padding:5px 4px;text-align:right;">Montant véhicule</th>'+
+    '<th style="padding:5px 4px;text-align:left;">Concessionnaire</th>'+
+    '<th style="padding:5px 4px;text-align:right;">Prix véhicule</th>'+
+    '<th style="padding:5px 4px;text-align:right;">Apport</th>'+
+    '<th style="padding:5px 4px;text-align:right;">Financé</th>'+
     '<th style="padding:5px 4px;text-align:right;">Mensualité</th>'+
     '<th style="padding:5px 4px;text-align:right;">Caution</th>'+
     '<th style="padding:5px 4px;text-align:right;">Frais dossier</th>'+
@@ -4794,7 +4985,9 @@ function afficherEtatTirage() {
     '</tr></thead>'+
     '<tbody>'+lignes+'</tbody>'+
     '<tfoot><tr style="background:var(--gold-light);font-weight:700;color:var(--charcoal);border-top:2px solid var(--gold);">'+
-    '<td colspan="7" style="padding:6px 4px;text-align:right;">TOTAL GÉNÉRAL</td>'+
+    '<td colspan="8" style="padding:6px 4px;text-align:right;">TOTAL GÉNÉRAL</td>'+
+    '<td style="padding:6px 4px;text-align:right;">'+fmt(totPrix)+' F</td>'+
+    '<td style="padding:6px 4px;text-align:right;">'+fmt(totApport)+' F</td>'+
     '<td style="padding:6px 4px;text-align:right;">'+fmt(totMontant)+' F</td>'+
     '<td style="padding:6px 4px;text-align:right;">'+fmt(totMensualite)+' F</td>'+
     '<td style="padding:6px 4px;text-align:right;">'+fmt(totCaution)+' F</td>'+
@@ -4848,12 +5041,42 @@ function imprimerBordereauIndividuel() {
   setPrintOrientation(paysage ? 'landscape' : 'portrait');
 
   // 3. Impression directe — aucune injection CSS asynchrone
-  window.print();
+  imprimerAvecTitre(titrePourImpression('doc-bordereau'));
 
   // 4. Nettoyage après impression
   setTimeout(function() {
     document.body.classList.remove('print-brd-portrait', 'print-brd-landscape');
   }, 2000);
+}
+var TITRES_DOC = {
+  'doc-fiche':['Fiche de souscription','sel-fiche'],'doc-caution':['Reçu de caution','sel-caution'],
+  'doc-frais-recu':['Reçu frais de dossier','sel-frais-recu'],'doc-apport-recu':['Reçu d\'apport','sel-apport-recu'],
+  'doc-bordereau':['Bordereau individuel','sel-bordereau'],'doc-recu':['Reçu de paiement','sel-recu-contrat'],
+  'doc-solde':['Solde de tout compte','sel-solde'],'doc-releve':['Relevé de compte','sel-releve'],
+  'doc-amortissement':['Tableau d\'amortissement','sel-amortissement'],'doc-impaye':['PV impayé','sel-impaye'],
+  'doc-tableau':['Tableau de paiements','sel-tableau'],'doc-suivi':['Suivi des paiements','sel-suivi'],
+  'doc-restitution':['Reçu de restitution de caution','sel-restitution'],'doc-tirage':['État de tirage','sel-tirage']
+};
+function titrePourImpression(docId) {
+  var m = TITRES_DOC[docId];
+  var parts = [m ? m[0] : ('MAPHAR ' + String(docId||'document').replace(/^doc-/,'').replace(/-/g,' '))];
+  try {
+    var sel = m && document.getElementById(m[1]);
+    if (sel && sel.value !== '') {
+      if (docId === 'doc-tirage') { var co = getCohorteById(parseInt(sel.value)); if (co) parts.push(co.nom); }
+      else { var c = CONTRATS[sel.value]; if (c) { parts.push(c.numero); parts.push(c.nom); } }
+    }
+  } catch(e) {}
+  parts.push(new Date().toISOString().split('T')[0]);
+  return parts.join(' - ').replace(/[\\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,150);
+}
+// Le navigateur propose le titre de la page comme nom du fichier PDF
+function imprimerAvecTitre(titre) {
+  document.title = titre;
+  var restaure = function(){ majTitreConnexion(); window.removeEventListener('afterprint', restaure); };
+  window.addEventListener('afterprint', restaure);
+  setTimeout(restaure, 30000);
+  window.print();
 }
 function imprimerDoc(docId) {
   var doc = document.getElementById(docId);
@@ -4893,7 +5116,7 @@ function imprimerDoc(docId) {
     setPrintOrientation('landscape');
   }
 
-  window.print();
+  imprimerAvecTitre(titrePourImpression(docId));
 }
 
 // Prépare l'impression du bordereau mensuel avec orientation adaptée
@@ -4908,7 +5131,7 @@ function imprimerBordereauMensuel(formule) {
   } else {
     setPrintOrientation('portrait');
   }
-  window.print();
+  imprimerAvecTitre('Bordereau mensuel '+formule+' mois - '+new Date().toISOString().split('T')[0]);
   setTimeout(function(){
     document.body.classList.remove('print-bm12','print-bm24');
     // Remettre paysage après impression (on reste sur la page BM)
@@ -5387,7 +5610,7 @@ function afficherRecu() {
   if(idxC===''||idxE===''){el.innerHTML='';return;}
   var c = CONTRATS[idxC];
   var e = c.echeances[idxE];
-  var num = '2026-RP-'+String(COMPTEURS.recu).padStart(3,'0');
+  var num = new Date().getFullYear()+'-RP-'+String(COMPTEURS.recu).padStart(3,'0');
   el.innerHTML = buildDocRecu(c, e, num, false);
   majFooterImpression('Reçu de Paiement — ' + esc(c.numero) + ' M' + e.num);
 }
@@ -5480,9 +5703,10 @@ function afficherSolde() {
     '<div class="badge-vert">' +
     '<p style="font-weight:700;color:var(--success);margin-bottom:8px;">✓ RÉCAPITULATIF DES PAIEMENTS</p>' +
     '<table style="width:100%;font-size:9.5pt;border-collapse:collapse;">' +
-    '<tr><td style="padding:4px;border:none;width:55%;"><strong>Montant total véhicule :</strong></td>' +
-    '<td style="padding:4px;border:none;text-align:right;"><input class="doc-input doc-input-num" type="text" value="'+fmt(c.montant)+'" /> FCFA</td>' +
+    '<tr><td style="padding:4px;border:none;width:55%;"><strong>Prix du véhicule :</strong></td>' +
+    '<td style="padding:4px;border:none;text-align:right;"><input class="doc-input doc-input-num" type="text" value="'+fmt(prixV(c))+'" /> FCFA</td>' +
     '<td style="padding:4px;border:none;"></td></tr>' +
+    apportRowsB(c) +
     '<tr><td style="padding:4px;border:none;"><strong>Caution versée :</strong></td>' +
     '<td style="padding:4px;border:none;text-align:right;"><input class="doc-input doc-input-num" type="text" value="'+fmt(c.caution)+'" /> FCFA</td>' +
     '<td style="padding:4px;border:none;color:green;white-space:nowrap;font-size:8.5pt;">✓ à restituer</td></tr>' +
@@ -5529,6 +5753,7 @@ function afficherReleve() {
     '<p><strong>Date édition :</strong> '+auj()+'</p>' +
     '<p><strong>Formule :</strong> '+c.formule+' mois</p>' +
     '<p><strong>Mensualité :</strong> '+fmt(c.mensualite)+' FCFA</p>' +
+    (aApport(c) ? '<p><strong>Prix véhicule :</strong> '+fmt(prixV(c))+' FCFA &nbsp;|&nbsp; <strong>Apport MAPHAR :</strong> '+fmt(c.apport)+' FCFA</p><p><strong>Montant financé :</strong> '+fmt(c.montant)+' FCFA</p>' : '') +
     '</div>' +
     '</div>' +
     '<table style="width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:10px;">' +
@@ -5605,7 +5830,8 @@ function afficherAmortissement() {
     '<div class="bloc" style="margin-bottom:10px;">' +
     '<p class="bloc-titre">💰 RÉCAPITULATIF FINANCIER</p>' +
     '<table style="width:100%;border-collapse:collapse;font-size:9pt;">' +
-    '<tr><td style="padding:3px 6px;">Montant total du contrat</td><td style="padding:3px 6px;text-align:right;font-weight:700;">'+fmt(c.montant)+' F</td></tr>' +
+    apportRowsC(c) +
+    '<tr><td style="padding:3px 6px;">'+(aApport(c)?'Montant financé (après apport)':'Montant total du contrat')+'</td><td style="padding:3px 6px;text-align:right;font-weight:700;">'+fmt(c.montant)+' F</td></tr>' +
     '<tr><td style="padding:3px 6px;">Caution versée'+(is12?' (20%)':' (30%)')+' — restituable en fin de contrat*</td><td style="padding:3px 6px;text-align:right;font-weight:700;">'+fmt(caution)+' F</td></tr>' +
     (!is12 ? '<tr><td style="padding:3px 6px;">Frais de dossier (5%) — non restituables</td><td style="padding:3px 6px;text-align:right;font-weight:700;">'+fmt(frais)+' F</td></tr>' : '') +
     '<tr><td style="padding:3px 6px;">Nombre de mensualités</td><td style="padding:3px 6px;text-align:right;font-weight:700;">'+c.formule+'</td></tr>' +
@@ -5962,7 +6188,7 @@ function afficherCautionsPayees() {
 
   CONTRATS.forEach(function(c) {
     if (c.archive) return;
-    if (c.formule === 12) {
+    if (parseInt(c.formule)===12) {
       nbContrats12++;
       var caution12 = c.caution || (c.montant * 0.20);
       total12 += caution12;
@@ -5975,7 +6201,7 @@ function afficherCautionsPayees() {
         '<td style="text-align:right;"><strong>' + fmt(c.montant) + ' F</strong></td>' +
         '<td style="text-align:right;background:var(--sauge-light);"><strong style="color:var(--sauge-dark);">' + fmt(caution12) + ' F</strong></td>' +
         '<td style="text-align:center;">' + statut12 + '</td></tr>';
-    } else if (c.formule === 24) {
+    } else if (parseInt(c.formule)===24) {
       nbContrats24++;
       var caution24 = c.caution || (c.montant * 0.30);
       total24 += caution24;
@@ -6038,13 +6264,13 @@ function afficherFraisDossier() {
     html = '<p style="color:var(--ink-muted);font-style:italic;text-align:center;padding:40px;">Aucun contrat enregistré</p>';
   } else {
     html += '<table class="tbl"><thead><tr>' +
-      '<th>N° Contrat</th><th>Souscripteur</th><th>Véhicule</th><th>Montant Total</th><th>Frais Dossier (5%)</th><th>Statut</th>' +
+      '<th>N° Contrat</th><th>Souscripteur</th><th>Véhicule</th><th>Montant financé</th><th>Frais Dossier (5%)</th><th>Statut</th>' +
       '</tr></thead><tbody>';
     
     CONTRATS.forEach(function(c, i) {
       // Seulement les contrats 24 mois non archivés
       if (c.archive) return; // exclure archivés
-      if (c.formule === 24) {
+      if (parseInt(c.formule)===24) {
         nbContrats24++;
         var frais = c.frais || (c.montant * 0.05);
         totalFrais += frais;
@@ -6094,7 +6320,7 @@ function afficherCautionsRestituees() {
 
   CONTRATS.forEach(function(c) {
     if (c.archive) return;
-    if (c.formule === 12 && c.cautionRestituee) {
+    if (parseInt(c.formule)===12 && c.cautionRestituee) {
       nbRestituees12++;
       var c12 = c.caution || (c.montant * 0.20);
       total12 += c12;
@@ -6103,7 +6329,7 @@ function afficherCautionsRestituees() {
         '<td style="text-align:right;">' + fmt(c.montant) + ' F</td>' +
         '<td style="text-align:right;background:var(--success-light);"><strong style="color:var(--success);">' + fmt(c12) + ' F</strong></td>' +
         '<td style="text-align:center;">' + dateFR(c.dateRestitution) + '</td></tr>';
-    } else if (c.formule === 24 && c.cautionRestituee) {
+    } else if (parseInt(c.formule)===24 && c.cautionRestituee) {
       nbRestituees24++;
       var c24 = c.caution || (c.montant * 0.30);
       total24 += c24;
@@ -6191,7 +6417,7 @@ function afficherFraisRecu() {
     '<p style="font-size:8.5pt;color:var(--ink-muted);margin:0 0 4px;text-transform:uppercase;letter-spacing:1px;">MONTANT DES FRAIS DE DOSSIER</p>' +
     '<p style="font-size:22pt;font-weight:900;color:var(--gold-dark);margin:0;line-height:1.1;">' +
     '<input class="doc-input doc-input-num" type="text" value="' + fmt(montantFrais) + '" style="font-size:22pt;font-weight:900;color:var(--gold-dark);text-align:center;width:220px;" /> FCFA</p>' +
-    '<p style="font-size:8pt;color:var(--gold-dark);margin:4px 0 0;">(5% du montant total du véhicule — Non restituable)</p>' +
+    '<p style="font-size:8pt;color:var(--gold-dark);margin:4px 0 0;">(5% du '+(aApport(c)?'montant financé':'montant total du véhicule')+' — Non restituable)</p>' +
     '</div>' +
 
     // ── IDENTIFICATION (police réduite) ──
@@ -6224,8 +6450,9 @@ function afficherFraisRecu() {
     '<div style="border:1px solid var(--border);border-radius:6px;padding:8px 10px;background:var(--bg);font-size:8.5pt;">' +
     '<p style="font-weight:700;color:var(--ink-muted);margin:0 0 5px;font-size:9pt;">📋 RAPPEL CONTRAT</p>' +
     '<table style="width:100%;font-size:8pt;border-collapse:collapse;">' +
-    '<tr><td style="color:var(--ink-muted);padding:2px 0;width:55%;">Montant total véhicule :</td>' +
-    '<td style="font-weight:700;padding:2px 0;text-align:right;"><input class="doc-input doc-input-num" style="font-size:8pt;text-align:right;" value="' + fmt(c.montant) + '" /> FCFA</td></tr>' +
+    '<tr><td style="color:var(--ink-muted);padding:2px 0;width:55%;">Prix du véhicule :</td>' +
+    '<td style="font-weight:700;padding:2px 0;text-align:right;"><input class="doc-input doc-input-num" style="font-size:8pt;text-align:right;" value="' + fmt(prixV(c)) + '" /> FCFA</td></tr>' +
+    apportRowsA(c) +
     '<tr><td style="color:var(--ink-muted);padding:2px 0;">Frais de dossier (5%) :</td>' +
     '<td style="font-weight:700;padding:2px 0;text-align:right;color:var(--gold-dark);">' + fmt(montantFrais) + ' FCFA</td></tr>' +
     '<tr><td style="color:var(--ink-muted);padding:2px 0;">Caution (30%) :</td>' +
@@ -6242,7 +6469,7 @@ function afficherFraisRecu() {
     // ── MENTION LÉGALE ──
     '<div style="border:1px solid var(--gold);background:var(--gold-light);border-radius:6px;padding:7px 10px;margin-bottom:10px;font-size:7.8pt;color:var(--gold-dark);">' +
     '<p style="font-weight:700;margin:0 0 3px;font-size:8.5pt;color:var(--gold-dark);">⚠️ NATURE DES FRAIS DE DOSSIER</p>' +
-    '<p style="margin:1px 0;">• Les frais de dossier correspondent à 5% du montant total du véhicule et couvrent les frais administratifs liés à la constitution du dossier de financement.</p>' +
+    '<p style="margin:1px 0;">• Les frais de dossier correspondent à 5% du '+(aApport(c)?'montant financé':'montant total du véhicule')+' et couvrent les frais administratifs liés à la constitution du dossier de financement.</p>' +
     '<p style="margin:1px 0;">• Ces frais sont définitivement acquis à MAPHAR dès la signature du contrat et ne sont en aucun cas restituables, quelle que soit l\'issue du contrat.</p>' +
     '<p style="margin:1px 0;">• Ce reçu est établi en double exemplaire : un pour le souscripteur, un conservé par MAPHAR.</p>' +
     '</div>' +
@@ -6278,7 +6505,7 @@ function afficherRestitution() {
   var c = CONTRATS[idx];
   var s = getStats(c);
   var contratTermine = s.nbPaye === c.formule;
-  var caution = c.caution || (c.formule === 12 ? c.montant * 0.20 : c.montant * 0.30);
+  var caution = c.caution || (parseInt(c.formule)===12 ? c.montant * 0.20 : c.montant * 0.30);
   var numRest = c.numero.replace('2026-', '2026-REST-');
   var dateRest = c.dateRestitution ? dateFR(c.dateRestitution) : auj();
 
@@ -6335,7 +6562,7 @@ function afficherRestitution() {
     '<div style="background:linear-gradient(135deg,var(--success-light),var(--success-light));border:2px solid var(--success);border-radius:8px;padding:16px;margin:12px 0;text-align:center;">' +
     '<p style="font-weight:700;color:var(--success);font-size:11pt;margin-bottom:4px;">💰 MONTANT DE LA CAUTION RESTITUÉE</p>' +
     '<p style="font-size:14pt;font-weight:700;color:var(--success);margin:0;"><input class="doc-input doc-input-num" type="text" value="'+fmt(caution)+'" style="font-size:14pt;font-weight:700;" /> FCFA</p>' +
-    '<p style="font-size:9pt;color:var(--success);margin-top:4px;">(Caution '+(c.formule===12?'20%':'30%')+' du montant du véhicule)</p>' +
+    '<p style="font-size:9pt;color:var(--success);margin-top:4px;">(Caution '+(parseInt(c.formule)===12?'20%':'30%')+' du montant du véhicule)</p>' +
     '</div>' +
 
     '<div class="badge-bleu">' +
@@ -6384,7 +6611,7 @@ function validerRestitutionEtImprimer() {
   if(idx === '') return;
   var c = CONTRATS[idx];
   if(c.cautionRestituee) { imprimerDoc('doc-restitution'); return; }
-  var caution = c.caution || (c.formule === 12 ? c.montant * 0.20 : c.montant * 0.30);
+  var caution = c.caution || (parseInt(c.formule)===12 ? c.montant * 0.20 : c.montant * 0.30);
   if(!confirm('✅ Confirmer la restitution de la caution de '+fmt(caution)+' FCFA\nContrat : '+c.numero+' — '+c.nom+'\n\nCette action sera enregistrée et synchronisée.')) return;
   CONTRATS[idx].cautionRestituee = true;
   CONTRATS[idx].dateRestitution = new Date().toISOString().split('T')[0];
@@ -7316,7 +7543,7 @@ function iaRafraichirActions() {
 // Construit le contexte du contrat sélectionné pour la page active
 function iaGetContexte() {
   var selMap = {
-    'doc-caution':'sel-caution','doc-frais-recu':'sel-frais-recu','doc-bordereau':'sel-bordereau',
+    'doc-caution':'sel-caution','doc-frais-recu':'sel-frais-recu','doc-apport-recu':'sel-apport-recu','doc-bordereau':'sel-bordereau',
     'doc-recu':'sel-recu-contrat','doc-solde':'sel-solde',
     'doc-releve':'sel-releve','doc-impaye':'sel-impaye',
     'doc-tableau':'sel-tableau','doc-suivi':'sel-suivi',
@@ -7536,7 +7763,7 @@ document.addEventListener('click', function(e) {
         <div style="background:rgba(255,255,255,0.15);border-radius:10px;padding:8px 14px;font-size:22px;font-weight:800;font-family:var(--font-display);letter-spacing:1px;">V12</div>
         <div>
           <div style="font-size:17px;font-weight:700;margin-bottom:2px;">Mise à jour — MAPHAR Mobility</div>
-          <div style="font-size:12px;opacity:0.8;">Février 2026</div>
+          <div style="font-size:12px;opacity:0.8;">Décembre 2026</div>
         </div>
       </div>
     </div>
