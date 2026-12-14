@@ -1,6 +1,6 @@
 <!-- ============================================================
      MAPHAR Mobility — Application de gestion véhicule
-     Version  : V12.4 — Build du 13/12/2026 (noms de fichiers PDF/Excel)
+     Version  : V12.7 — Build du 14/12/2026 (simulateur → création de contrat)
      Auteur   : EROCIME GROUP / MAPHAR Secrétariat
      Audit    : Score 24/24 — Certifié conforme
      Offline  : PWA + Service Worker (sw.js requis)
@@ -489,6 +489,16 @@ h2{letter-spacing:-0.2px;}
     display:inline!important;
   }
   input,select{font-size:inherit!important;}
+  /* Champs courts (montants, N°, date, lieu) : restent sur la ligne, largeur = contenu */
+  .doc-a4 .doc-input.doc-input-num,
+  .doc-a4 .doc-input[style*="color:white"]{width:auto!important;display:inline-block!important;field-sizing:content;min-width:2ch!important;max-width:100%!important;}
+  /* Montant mis en avant dans les reçus */
+  .doc-a4 p[style*="font-size:22pt"],.doc-a4 .doc-input[style*="font-size:22pt"]{font-size:20pt!important;font-weight:900!important;line-height:1.1!important;}
+  .doc-a4 .doc-input[style*="font-size:22pt"]{text-align:center!important;}
+  /* Reçu de caution : tenir sur une page (signatures comprises) */
+  #doc-caution{padding:4mm 8mm!important;}
+  #doc-caution p{margin:0 0 1px!important;line-height:1.2!important;}
+  #doc-caution .sig-box{height:16px!important;}
 
   /* ======================================================
      BASE COMMUNE — tous les .doc-a4 en portrait
@@ -662,24 +672,28 @@ h2{letter-spacing:-0.2px;}
      Véhicule(8%)|Mnt véh.(8%)|Mensualité(8%)|Caution(8%)|Frais(8%)|Formule(5%)
      ====================================================== */
   #doc-tirage{padding:4mm 6mm!important;overflow:visible!important;height:auto!important;}
-  #doc-tirage table{font-size:7.5pt!important;table-layout:fixed!important;}
+  #doc-tirage table{font-size:7pt!important;table-layout:fixed!important;}
   #doc-tirage table th,#doc-tirage table td{
-    padding:3px 4px!important;font-size:7.5pt!important;
+    padding:3px 2px!important;font-size:7pt!important;
     overflow:visible!important;text-overflow:clip!important;
     word-break:break-word!important;line-height:1.2!important;
   }
+  #doc-tirage table th{font-size:6.5pt!important;}
   #doc-tirage table th:nth-child(1),#doc-tirage table td:nth-child(1){width:3%!important;}
-  #doc-tirage table th:nth-child(2),#doc-tirage table td:nth-child(2){width:12%!important;}
-  #doc-tirage table th:nth-child(3),#doc-tirage table td:nth-child(3){width:10%!important;}
-  #doc-tirage table th:nth-child(4),#doc-tirage table td:nth-child(4){width:12%!important;}
-  #doc-tirage table th:nth-child(5),#doc-tirage table td:nth-child(5){width:8%!important;}
-  #doc-tirage table th:nth-child(6),#doc-tirage table td:nth-child(6){width:10%!important;font-size:6pt!important;}
-  #doc-tirage table th:nth-child(7),#doc-tirage table td:nth-child(7){width:8%!important;}
-  #doc-tirage table th:nth-child(8),#doc-tirage table td:nth-child(8){width:8%!important;text-align:right!important;}
-  #doc-tirage table th:nth-child(9),#doc-tirage table td:nth-child(9){width:8%!important;text-align:right!important;}
-  #doc-tirage table th:nth-child(10),#doc-tirage table td:nth-child(10){width:8%!important;text-align:right!important;}
-  #doc-tirage table th:nth-child(11),#doc-tirage table td:nth-child(11){width:8%!important;text-align:right!important;}
-  #doc-tirage table th:nth-child(12),#doc-tirage table td:nth-child(12){width:5%!important;text-align:center!important;}
+  #doc-tirage table th:nth-child(2),#doc-tirage table td:nth-child(2){width:8.5%!important;}
+  #doc-tirage table th:nth-child(3),#doc-tirage table td:nth-child(3){width:7%!important;}
+  #doc-tirage table th:nth-child(4),#doc-tirage table td:nth-child(4){width:7%!important;}
+  #doc-tirage table th:nth-child(5),#doc-tirage table td:nth-child(5){width:6.5%!important;}
+  #doc-tirage table th:nth-child(6),#doc-tirage table td:nth-child(6){width:8.5%!important;font-size:6pt!important;}
+  #doc-tirage table th:nth-child(7),#doc-tirage table td:nth-child(7){width:6.5%!important;}
+  #doc-tirage table th:nth-child(8),#doc-tirage table td:nth-child(8){width:7.5%!important;}
+  #doc-tirage table th:nth-child(9),#doc-tirage table td:nth-child(9){width:7.5%!important;text-align:right!important;white-space:nowrap!important;}
+  #doc-tirage table th:nth-child(10),#doc-tirage table td:nth-child(10){width:7%!important;text-align:right!important;white-space:nowrap!important;}
+  #doc-tirage table th:nth-child(11),#doc-tirage table td:nth-child(11){width:7.5%!important;text-align:right!important;white-space:nowrap!important;}
+  #doc-tirage table th:nth-child(12),#doc-tirage table td:nth-child(12){width:6.5%!important;text-align:right!important;white-space:nowrap!important;}
+  #doc-tirage table th:nth-child(13),#doc-tirage table td:nth-child(13){width:6.5%!important;text-align:right!important;white-space:nowrap!important;}
+  #doc-tirage table th:nth-child(14),#doc-tirage table td:nth-child(14){width:6%!important;text-align:right!important;white-space:nowrap!important;}
+  #doc-tirage table th:nth-child(15),#doc-tirage table td:nth-child(15){width:4.5%!important;text-align:center!important;}
   #doc-tirage .sig-box{height:14px!important;}
   #doc-tirage .sig-grid{margin-top:6px!important;}
 }
@@ -1094,6 +1108,7 @@ h2{letter-spacing:-0.2px;}
 .sidebar { display: none; }
 .app-ready .main { display: block; }
 .app-ready .sidebar { display: block; }
+.concess-nom{color:var(--sauge-dark);font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
 </style>
 <style id="print-orientation-style">
 @media print { @page { size: A4 portrait; margin: 8mm 10mm; } }
@@ -1370,7 +1385,7 @@ h2{letter-spacing:-0.2px;}
   </div>
   <div class="cert-badge">
     <strong>✅ Vérifications techniques internes</strong>
-    V12.4 — Décembre 2026<br>
+    V12.7 — Décembre 2026<br>
     <span style="font-size:9px;opacity:0.85;line-height:1.6;display:block;margin-top:3px;">
       Structure HTML5 · Format A4 (ISO 216)<br>
       Sécurité · PWA · FCFA normalisé
@@ -1402,6 +1417,9 @@ h2{letter-spacing:-0.2px;}
   </button>
   <button class="nav-btn" onclick="showPage('frais-dossier')">
     <span class="icon">🧾</span> Frais de dossier (24m)
+  </button>
+  <button class="nav-btn" onclick="showPage('simulateur')">
+    <span class="icon">🧮</span> Simulateur
   </button>
   <button class="nav-btn" onclick="showPage('doc-fiche')">
     <span class="icon">🖨️</span> Fiche contrat
@@ -1890,6 +1908,28 @@ h2{letter-spacing:-0.2px;}
     </div>
   </div>
   <div class="doc-wrapper"><div id="doc-apport-recu" class="doc-a4"></div></div>
+</div>
+
+<div id="page-simulateur" class="page">
+  <button onclick="showPage('gestion')" style="background:var(--gold-dark);color:white;border:none;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;min-height:40px;" class="no-print">&#8592; Retour</button>
+  <div class="no-print" style="background:white;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;">
+    <h3 style="margin:0 0 4px;">🧮 Simulateur de financement</h3>
+    <p style="font-size:12px;color:var(--ink-muted);margin:0 0 10px;">Simulation indicative : rien n'est enregistré dans l'application, aucun contrat n'est créé.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
+      <div class="form-group"><label>Prix du véhicule (FCFA) *</label><input id="sim-prix" type="number" placeholder="34000000" oninput="afficherSimulation()"></div>
+      <div class="form-group"><label>Apport en cash (FCFA)</label><input id="sim-apport" type="number" placeholder="0" oninput="afficherSimulation()"></div>
+      <div class="form-group"><label>Souscripteur (facultatif)</label><input id="sim-nom" type="text" placeholder="Dr ..." oninput="afficherSimulation()"></div>
+      <div class="form-group"><label>Véhicule (facultatif)</label><input id="sim-vehicule" type="text" placeholder="Toyota Hilux" oninput="afficherSimulation()"></div>
+      <div class="form-group"><label>Concessionnaire (facultatif)</label><input id="sim-concess" type="text" list="dl-concess" placeholder="Concessionnaire" oninput="afficherSimulation()"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <button class="btn-print" onclick="imprimerDoc('doc-simulation')">🖨️ Imprimer / PDF</button>
+      <button onclick="reinitialiserSimulation()" style="background:var(--bg);border:1px solid var(--border);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;">↺ Réinitialiser</button>
+      <button onclick="creerContratDepuisSimulation(12)" style="background:var(--sauge-dark);color:white;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;">➕ Créer le contrat — 12 mois</button>
+      <button onclick="creerContratDepuisSimulation(24)" style="background:var(--sauge-dark);color:white;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;">➕ Créer le contrat — 24 mois</button>
+    </div>
+  </div>
+  <div class="doc-wrapper"><div id="doc-simulation" class="doc-a4"></div></div>
 </div>
 
 <!-- ====== BORDEREAU ====== -->
@@ -2744,6 +2784,7 @@ function showPage(id) {
   if(id==='doc-tirage')              { resetDocPage('sel-tirage','doc-tirage'); peuplerSelectCohorteTirage(); setPrintOrientation('landscape'); }
   if(id==='doc-frais-recu')          { resetDocPage('sel-frais-recu','doc-frais-recu'); majSelecteurs(); }
   if(id==='doc-apport-recu')         { resetDocPage('sel-apport-recu','doc-apport-recu'); majSelecteurs(); }
+  if(id==='simulateur')              { peuplerDatalistConcess(); afficherSimulation(); }
   if(id==='doc-bordereau')           { resetDocPage('sel-bordereau','doc-bordereau'); majSelecteurs(); }
   if(id==='doc-bordereau-mensuel-12'){ majSelecteurBM(12); }
   if(id==='doc-bordereau-mensuel-24'){ majSelecteurBM(24); }
@@ -3424,7 +3465,7 @@ function apportRowsC(c){ if(!aApport(c)) return '';
          '<tr><td style="'+t+'">Apport versé à MAPHAR</td><td style="'+v+'">'+fmt(c.apport)+' F</td></tr>'; }
 function fichePrixHtml(c){
   var p='<p style="margin:1px 0;">';
-  var conc = (c.concessionnaire && c.concessionnaire!=='Non renseigné') ? p+'<strong>Concessionnaire :</strong> '+esc(c.concessionnaire)+'</p>' : '';
+  var conc = (c.concessionnaire && c.concessionnaire!=='Non renseigné') ? p+'<strong>Concessionnaire :</strong> <span class="concess-nom">'+esc(c.concessionnaire)+'</span></p>' : '';
   if(!aApport(c)) return conc+p+'<strong>Montant total véhicule :</strong> <strong>'+fmt(c.montant)+' FCFA</strong></p>';
   return conc+p+'<strong>Prix du véhicule :</strong> <strong>'+fmt(prixV(c))+' FCFA</strong></p>'+
     p+'<strong>Apport versé à MAPHAR :</strong> <strong>'+fmt(c.apport)+' FCFA</strong></p>'+
@@ -3470,7 +3511,7 @@ function afficherApportRecu() {
     '<p style="font-weight:700;color:var(--ink-muted);margin:0 0 5px;font-size:9pt;">📋 RAPPEL CONTRAT</p>'+
     '<table style="width:100%;font-size:8pt;border-collapse:collapse;">'+
     '<tr><td style="'+lab+'">Véhicule :</td><td style="'+val+'">'+inp(c.vehicule)+'</td></tr>'+
-    (conc?'<tr><td style="'+lab+'">Concessionnaire :</td><td style="'+val+'">'+esc(conc)+'</td></tr>':'')+
+    (conc?'<tr><td style="'+lab+'">Concessionnaire :</td><td style="'+val+'"><span class="concess-nom">'+esc(conc)+'</span></td></tr>':'')+
     '<tr><td style="'+lab+'">Prix du véhicule :</td><td style="'+val+'text-align:right;">'+fmt(prixV(c))+' FCFA</td></tr>'+
     '<tr><td style="'+lab+'">Apport versé :</td><td style="'+val+'text-align:right;">'+fmt(ap)+' FCFA</td></tr>'+
     '<tr><td style="'+lab+'">Montant financé :</td><td style="'+val+'text-align:right;">'+fmt(c.montant)+' FCFA</td></tr>'+
@@ -3482,6 +3523,76 @@ function afficherApportRecu() {
     '<div class="sig-grid"><div><p style="font-size:9pt;font-weight:700;">Le Souscripteur</p><p style="font-size:7.5pt;font-style:italic;color:var(--ink-muted);">(Signature précédée de « Lu et approuvé »)</p><div class="sig-box"></div></div>'+
     '<div><p style="font-size:9pt;font-weight:700;">Président MAPHAR</p><p style="font-size:7.5pt;font-style:italic;color:var(--ink-muted);">(Cachet et signature)</p><div class="sig-box"></div></div></div>';
   majFooterImpression('Reçu d\'apport — ' + esc(c.numero));
+}
+function creerContratDepuisSimulation(n) {
+  var v = function(id){ return (document.getElementById(id)||{}).value || ''; };
+  var prix = parseFloat(v('sim-prix')) || 0, apport = parseFloat(v('sim-apport')) || 0;
+  if (prix <= 0 || apport < 0 || apport >= prix) { showToast('Complétez d\'abord une simulation valide (prix et apport).', 'error'); return; }
+  showPage('gestion');
+  ouvrirFormCreation();
+  var form = document.getElementById('form-contrat');
+  if (!form || form.style.display !== 'block') return;
+  var set = function(id, val){ var e = document.getElementById(id); if (e) e.value = val; };
+  set('f-prix', prix); set('f-apport', apport || '');
+  set('f-concess', v('sim-concess').trim()); set('f-nom', v('sim-nom').trim()); set('f-vehicule', v('sim-vehicule').trim());
+  set('f-formule', String(n));
+  toggleSectionCaution();
+  majFinance();
+  showToast('Formulaire prérempli depuis la simulation — complétez les informations manquantes.', 'success');
+}
+function reinitialiserSimulation() {
+  ['sim-prix','sim-apport','sim-nom','sim-vehicule','sim-concess'].forEach(function(id){ var e=document.getElementById(id); if(e) e.value=''; });
+  afficherSimulation();
+}
+function afficherSimulation() {
+  var el = document.getElementById('doc-simulation'); if (!el) return;
+  var v = function(id){ return (document.getElementById(id)||{}).value || ''; };
+  var prix = parseFloat(v('sim-prix')) || 0, apport = parseFloat(v('sim-apport')) || 0;
+  var msg = function(t,c){ el.innerHTML = '<p style="color:'+c+';font-style:italic;padding:40px;text-align:center;">'+t+'</p>'; };
+  if (prix <= 0) { msg('Saisissez le prix du véhicule pour lancer la simulation','var(--ink-muted)'); return; }
+  if (apport < 0 || apport >= prix) { msg('L\'apport doit être compris entre 0 et le prix du véhicule (exclu)','#b3261e'); return; }
+  var fin = prix - apport, pctAp = Math.round(apport / prix * 1000) / 10;
+  var calc = function(n){ var cp = n === 12 ? 0.20 : 0.30, caution = Math.round(fin*cp), frais = n === 24 ? Math.round(fin*0.05) : 0;
+    return { cp: cp*100, mens: fin/n, caution: caution, frais: frais, depart: caution+frais }; };
+  var a = calc(12), b = calc(24);
+  var th = 'padding:7px 8px;background:var(--sauge-dark);color:white;font-size:9pt;text-align:right;';
+  var tl = 'padding:6px 8px;border-bottom:1px solid var(--border);font-size:9pt;';
+  var tv = tl + 'text-align:right;font-weight:700;';
+  var row = function(lib, x, y, fort){ var st = fort ? 'background:var(--gold-light);' : '';
+    return '<tr style="'+st+'"><td style="'+tl+st+'">'+lib+'</td><td style="'+tv+st+'">'+x+'</td><td style="'+tv+st+'">'+y+'</td></tr>'; };
+  var nom = v('sim-nom').trim(), veh = v('sim-vehicule').trim(), conc = v('sim-concess').trim();
+  var ident = (nom || veh || conc)
+    ? '<div style="border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:9pt;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;">'+
+      (nom ? '<p style="margin:1px 0;"><span style="color:var(--ink-muted);">Souscripteur :</span> <strong>'+esc(nom)+'</strong></p>' : '')+
+      (veh ? '<p style="margin:1px 0;"><span style="color:var(--ink-muted);">Véhicule :</span> <strong>'+esc(veh)+'</strong></p>' : '')+
+      (conc ? '<p style="margin:1px 0;"><span style="color:var(--ink-muted);">Concessionnaire :</span> <span class="concess-nom">'+esc(conc)+'</span></p>' : '')+
+      '</div>' : '';
+  var box = function(lib, val, fort){ return '<div style="flex:1;border:'+(fort?'2px solid var(--sauge-dark);background:var(--sauge-light);':'1px solid var(--border);')+'border-radius:8px;padding:8px;text-align:center;">'+
+    '<p style="margin:0;font-size:8pt;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.5px;">'+lib+'</p>'+
+    '<p style="margin:2px 0 0;font-size:13pt;font-weight:800;color:var(--sauge-dark);">'+val+' FCFA</p></div>'; };
+  el.innerHTML =
+    '<div style="display:flex;align-items:center;margin-bottom:8px;border-bottom:3px double var(--sauge-dark);padding-bottom:6px;">'+
+    '<img src="'+MAPHAR_LOGO+'" style="width:60px;height:60px;object-fit:contain;margin-right:12px;flex-shrink:0;" />'+
+    '<div style="flex:1;text-align:center;"><h2 style="margin:0 0 1px;font-size:11pt;color:var(--charcoal);">MUTUELLE POUR L\'ASSURANCE DES PHARMACIENS</h2>'+
+    '<p style="font-size:8pt;margin:0;color:var(--ink-muted);">Convention tripartite de financement véhicule — Bridge Bank</p></div></div>'+
+    '<div style="background:var(--sauge-dark);color:white;text-align:center;padding:7px 10px;border-radius:6px;margin-bottom:8px;">'+
+    '<h3 style="margin:0;font-size:12pt;letter-spacing:1px;">SIMULATION DE FINANCEMENT</h3>'+
+    '<p style="margin:2px 0 0;font-size:8pt;opacity:0.9;">Établie le '+auj()+' — document indicatif, ne constitue pas un contrat</p></div>'+
+    ident+
+    '<div style="display:flex;gap:8px;margin-bottom:10px;">'+box('Prix du véhicule', fmt(prix))+box('Apport ('+pctAp+' %)', fmt(apport))+box('Montant financé', fmt(fin), true)+'</div>'+
+    '<table style="width:100%;border-collapse:collapse;margin-bottom:10px;">'+
+    '<thead><tr><th style="'+th+'text-align:left;"></th><th style="'+th+'">Formule 12 mois</th><th style="'+th+'">Formule 24 mois</th></tr></thead><tbody>'+
+    row('Mensualité', fmt(a.mens)+' FCFA', fmt(b.mens)+' FCFA', true)+
+    row('Chèque de garantie ('+a.cp+' % / '+b.cp+' %) — restituable', fmt(a.caution)+' FCFA', fmt(b.caution)+' FCFA')+
+    row('Frais de dossier (5 % — non restituables)', '—', fmt(b.frais)+' FCFA')+
+    row('Total à verser au départ (garantie + frais)', fmt(a.depart)+' FCFA', fmt(b.depart)+' FCFA', true)+
+    row('Total remboursé sur la durée', fmt(fin)+' FCFA', fmt(fin)+' FCFA')+
+    '</tbody></table>'+
+    '<div style="border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:8.5pt;">'+
+    '<p style="margin:1px 0;">• La caution et les frais de dossier sont calculés sur le <strong>montant financé</strong> (prix du véhicule diminué de l\'apport).</p>'+
+    '<p style="margin:1px 0;">• L\'apport est versé comptant sur le compte de MAPHAR et fait l\'objet d\'un reçu d\'apport.</p>'+
+    '<p style="margin:1px 0;">• Simulation donnée à titre indicatif ; les conditions définitives sont celles de la convention tripartite.</p></div>';
+  majFooterImpression('Simulation de financement');
 }
 function majFinance() {
   var prix = parseFloat((document.getElementById('f-prix')||{}).value||0)||0;
@@ -4934,7 +5045,7 @@ function afficherEtatTirage() {
       '<td>'+esc(c.tel||'—')+'</td>'+
       '<td style="font-size:8pt;">'+esc(c.email||'—')+'</td>'+
       '<td>'+esc(c.vehicule||'—')+'</td>'+
-      '<td>'+esc((c.concessionnaire&&c.concessionnaire!=='Non renseigné')?c.concessionnaire:'—')+'</td>'+
+      '<td>'+((c.concessionnaire&&c.concessionnaire!=='Non renseigné')?'<span class="concess-nom">'+esc(c.concessionnaire)+'</span>':'—')+'</td>'+
       '<td style="text-align:right;">'+fmt(prixV(c))+' F</td>'+
       '<td style="text-align:right;">'+((c.apport||0)>0?fmt(c.apport)+' F':'—')+'</td>'+
       '<td style="text-align:right;">'+fmt(c.montant)+' F</td>'+
@@ -5055,7 +5166,7 @@ var TITRES_DOC = {
   'doc-solde':['Solde de tout compte','sel-solde'],'doc-releve':['Relevé de compte','sel-releve'],
   'doc-amortissement':['Tableau d\'amortissement','sel-amortissement'],'doc-impaye':['PV impayé','sel-impaye'],
   'doc-tableau':['Tableau de paiements','sel-tableau'],'doc-suivi':['Suivi des paiements','sel-suivi'],
-  'doc-restitution':['Reçu de restitution de caution','sel-restitution'],'doc-tirage':['État de tirage','sel-tirage']
+  'doc-restitution':['Reçu de restitution de caution','sel-restitution'],'doc-simulation':['Simulation de financement',null],'doc-tirage':['État de tirage','sel-tirage']
 };
 function titrePourImpression(docId) {
   var m = TITRES_DOC[docId];
@@ -5067,6 +5178,7 @@ function titrePourImpression(docId) {
       else { var c = CONTRATS[sel.value]; if (c) { parts.push(c.numero); parts.push(c.nom); } }
     }
   } catch(e) {}
+  if (docId === 'doc-simulation') { var sn = (document.getElementById('sim-nom')||{}).value; if (sn) parts.push(sn); }
   parts.push(new Date().toISOString().split('T')[0]);
   return parts.join(' - ').replace(/[\\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,150);
 }
