@@ -1,6 +1,6 @@
 <!-- ============================================================
      MAPHAR Mobility — Application de gestion véhicule
-     Version  : V12.8 — Build du 15/12/2026 (documents : mise en exergue des montants)
+     Version  : V12.9 — Build du 15/12/2026 (sauvegarde sécurisée)
      Auteur   : EROCIME GROUP / MAPHAR Secrétariat
      Audit    : Score 24/24 — Certifié conforme
      Offline  : PWA + Service Worker (sw.js requis)
@@ -1181,10 +1181,23 @@ h2{letter-spacing:-0.2px;}
       return;
     }
     var db = firebase.firestore();
+    window.__setContrats = function(dbx, key, value) {
+      var ref = dbx.collection(FB_COLLECTION).doc(key);
+      var op = dbx.runTransaction(function(tx) {
+        return tx.get(ref).then(function(doc) {
+          var cu = doc.exists ? (doc.data().updated || 0) : 0;
+          if(cu > (window.__cloudBase || 0)) { var e = new Error('version plus récente dans le cloud'); e.code = 'maphar-conflit'; throw e; }
+          var now = Date.now(); tx.set(ref, {value: value, updated: now}); return now;
+        });
+      }).then(function(now) { window.__cloudBase = now; return {key: key, value: value}; });
+      var to = new Promise(function(_, rej) { setTimeout(function() { var e = new Error('aucune confirmation du serveur après 20 s'); e.code = 'maphar-timeout'; rej(e); }, 20000); });
+      return Promise.race([op, to]);
+    };
 
     // Adapter window.storage -> Firestore (compatible avec tout le code V12)
     window.storage = {
       set: function(key, value, shared) {
+        if(key === 'maphar_data_v3') return window.__setContrats(db, key, value);
         return db.collection(FB_COLLECTION).doc(key)
           .set({value: value, updated: Date.now()})
           .then(function() { return {key:key, value:value}; })
@@ -1198,7 +1211,7 @@ h2{letter-spacing:-0.2px;}
       get: function(key, shared) {
         return db.collection(FB_COLLECTION).doc(key).get()
           .then(function(doc) {
-            if(doc.exists && doc.data().value) return {key:key, value:doc.data().value};
+            if(doc.exists && doc.data().value) { if(key === 'maphar_data_v3') window.__cloudBase = doc.data().updated || 0; return {key:key, value:doc.data().value}; }
             var local = localStorage.getItem(key);
             return local ? {key:key, value:local} : null;
           })
@@ -1227,7 +1240,12 @@ h2{letter-spacing:-0.2px;}
           try {
             var data = JSON.parse(doc.data().value);
             if(data && data.contrats && typeof CONTRATS !== "undefined") {
+              var up = doc.data().updated || 0;
+              if(!window.SYNC_PENDING && JSON.stringify(data.contrats) === JSON.stringify(CONTRATS)) window.__cloudBase = up;
               if(JSON.stringify(data.contrats) !== JSON.stringify(CONTRATS)) {
+                if(window.SYNC_PENDING) { window.alerteSync('⚠️ Le cloud contient une autre version que votre saisie non confirmée. Vos données sont conservées : téléchargez-les avant de continuer.'); return; }
+                try { localStorage.setItem('maphar_v3_avant_sync', JSON.stringify({t:Date.now(), contrats:CONTRATS, cohortes:COHORTES, compteurs:COMPTEURS})); } catch(e) {}
+                window.__cloudBase = up;
                 CONTRATS = data.contrats;
                 if(data.cohortes && typeof COHORTES !== "undefined") COHORTES = data.cohortes;
                 if(data.compteurs && typeof COMPTEURS !== "undefined") COMPTEURS = data.compteurs;
@@ -1397,7 +1415,7 @@ h2{letter-spacing:-0.2px;}
   </div>
   <div class="cert-badge">
     <strong>✅ Vérifications techniques internes</strong>
-    V12.8 — Décembre 2026<br>
+    V12.9 — Décembre 2026<br>
     <span style="font-size:9px;opacity:0.85;line-height:1.6;display:block;margin-top:3px;">
       Structure HTML5 · Format A4 (ISO 216)<br>
       Sécurité · PWA · FCFA normalisé
@@ -2830,34 +2848,68 @@ function showPage(id) {
 // ============================================================
 var CLOUD_KEY = 'maphar_data_v3';
 
+window.SYNC_PENDING = false;
+window.telechargerSauvegarde = function(prefix) {
+  var json = window.__derniereSaisie || JSON.stringify({contrats:CONTRATS, cohortes:COHORTES, compteurs:COMPTEURS, exportDate:new Date().toISOString()});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([json], {type:'application/json'}));
+  a.download = 'MAPHAR_Mobility_' + prefix + '_' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+window.effacerAlerteSync = function() { var b = document.getElementById('maphar-sync-alert'); if(b) b.remove(); };
+window.alerteSync = function(msg) {
+  var b = document.getElementById('maphar-sync-alert');
+  if(!b) {
+    b = document.createElement('div'); b.id = 'maphar-sync-alert';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#b3261e;color:#fff;padding:10px 14px;font:600 13px/1.4 sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.4);';
+    var m = document.createElement('div'); m.id = 'maphar-sync-msg'; b.appendChild(m);
+    var r = document.createElement('div'); r.style.cssText = 'margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;'; b.appendChild(r);
+    var mk = function(t, f) { var x = document.createElement('button'); x.textContent = t; x.onclick = f; x.style.cssText = 'background:#fff;color:#b3261e;border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;'; r.appendChild(x); };
+    mk('💾 Télécharger ma saisie', function() { telechargerSauvegarde('SAISIE'); });
+    mk('🔄 Réessayer', function() { sauvegarder(true); });
+    mk('Écraser le cloud avec ma version', function() { forcerSauvegardeCloud(); });
+    document.body.appendChild(b);
+  }
+  document.getElementById('maphar-sync-msg').textContent = msg;
+};
+window.forcerSauvegardeCloud = function() {
+  if(!confirm('Écraser la version du cloud par celle de ce navigateur ? Les modifications faites ailleurs seront perdues.')) return;
+  window.__cloudBase = Infinity; sauvegarder(true);
+};
+window.addEventListener('beforeunload', function(e) { if(window.SYNC_PENDING) { e.preventDefault(); e.returnValue = ''; } });
+
 function sauvegarder(afficherMessage) {
   if(afficherMessage && !peutModifier()) { showRefus('Sauvegarde impossible en mode Lecture seule.'); return; }
   var data = {contrats:CONTRATS, cohortes:COHORTES, compteurs:COMPTEURS, lastSync:new Date().toISOString()};
   var json = JSON.stringify(data);
-
-  // 1. Sauvegarde cloud (window.storage — données permanentes dans le cloud)
+  window.__derniereSaisie = json;
+  // 1. Copie locale IMMÉDIATE, avant tout envoi au cloud
+  try {
+    var prev = localStorage.getItem('maphar_v3_mirror');
+    if(prev && prev !== json) localStorage.setItem('maphar_v3_prev', prev);
+    localStorage.setItem('maphar_v3_mirror', json);
+    localStorage.setItem('maphar_v3_pending', '1');
+  } catch(e) { alerteSync('❌ Copie locale impossible (espace navigateur insuffisant). Téléchargez une sauvegarde maintenant.'); }
+  window.SYNC_PENDING = true;
+  // 2. Envoi au cloud : succès affiché UNIQUEMENT si le serveur a confirmé
   if(window.storage && typeof window.storage.set === 'function') {
     window.storage.set(CLOUD_KEY, json, false).then(function() {
-      // 2. Sauvegarde locale en miroir (sécurité supplémentaire)
-      try { localStorage.setItem('maphar_v3_mirror', json); } catch(ignored) {}
-      if(afficherMessage) showToast('☁️ Données sauvegardées dans le cloud avec succès !', 'success');
-    }).catch(function(err) {
-      console.warn('Cloud storage indisponible, fallback localStorage:', err);
+      window.SYNC_PENDING = false;
+      try { localStorage.removeItem('maphar_v3_pending'); } catch(e) {}
+      effacerAlerteSync();
       try {
-        localStorage.setItem('maphar_v3_mirror', json);
-        if(afficherMessage) showToast('💾 Données sauvegardées localement (cloud indisponible).', 'success');
-      } catch(e2) {
-        if(afficherMessage) alert('❌ Erreur sauvegarde. Espace insuffisant ?');
-      }
+        var j = new Date().toISOString().slice(0,10);
+        if(localStorage.getItem('maphar_auto_bak') !== j) { localStorage.setItem('maphar_auto_bak', j); telechargerSauvegarde('AUTO'); }
+      } catch(e) {}
+      if(afficherMessage) showToast('☁️ Données sauvegardées dans le cloud (confirmé par le serveur).', 'success');
+    }).catch(function(err) {
+      var conflit = err && err.code === 'maphar-conflit';
+      alerteSync(conflit
+        ? '⚠️ SAUVEGARDE REFUSÉE : le cloud contient une version plus récente (modifiée ailleurs). Votre saisie est conservée dans ce navigateur : téléchargez-la avant de recharger la page.'
+        : '⚠️ SAUVEGARDE CLOUD NON CONFIRMÉE (' + ((err && err.message) || err) + '). Votre saisie est conservée dans ce navigateur : téléchargez-la.');
     });
   } else {
-    // Pas de window.storage → localStorage uniquement
-    try {
-      localStorage.setItem('maphar_v3_mirror', json);
-      if(afficherMessage) showToast('💾 Données sauvegardées localement.', 'success');
-    } catch(e) {
-      if(afficherMessage) alert('❌ Erreur lors de la sauvegarde.');
-    }
+    alerteSync('⚠️ Cloud indisponible : votre saisie n’est conservée que dans ce navigateur. Téléchargez-la.');
   }
 }
 
@@ -2883,6 +2935,13 @@ function chargerDonnees() {
     if(window.storage && typeof window.storage.get === 'function') {
       window.storage.get(CLOUD_KEY, false).then(function(result) {
         if(result && result.value) {
+          try {
+            var locNC = localStorage.getItem('maphar_v3_mirror');
+            if(localStorage.getItem('maphar_v3_pending') === '1' && locNC && locNC !== result.value) {
+              localStorage.setItem('maphar_v3_non_confirmee', locNC); window.__derniereSaisie = locNC;
+              window.alerteSync('⚠️ Une saisie non confirmée par le cloud a été retrouvée dans ce navigateur. Téléchargez-la avant toute nouvelle saisie.');
+            }
+          } catch(e) {}
           appliquerData(result.value);
         } else {
           // Rien dans le cloud → tenter le miroir localStorage
